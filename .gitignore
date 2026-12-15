@@ -30,3 +30,6 @@ ontology/out/
 .ruff_cache/
 .mypy_cache/
 coverage/
+
+# 動的ワークフローの評価の結果（eval/flow-design/README.md）
+eval/flow-design/out/
