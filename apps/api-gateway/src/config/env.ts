@@ -57,6 +57,12 @@ export const envSchema = z.object({
   /** 業務ページのアクションで n8n を待つ時間（ms） */
   PAGE_ACTION_TIMEOUT_MS: optional,
 
+  // 動的ワークフロー（docs/design/dynamic-workflow.md §3.8）。業務の設計で使う LLM の口。off | ai-engine | claude-cli
+  /** 既定 off。claude-cli は手元専用（本番では常に off 扱い。子プロセスに ANTHROPIC_API_KEY は渡さない） */
+  FLOW_DESIGN_LLM: optional,
+  /** claude-cli のときのコマンドの場所（既定 claude） */
+  FLOW_DESIGN_CLAUDE_BIN: optional,
+
   // RLS Phase 2a（docs/design/multi-tenancy.md §RLS Phase 2a）。off | on
   RLS_MODE: optional,
 
@@ -136,6 +142,8 @@ export const ENV_DEFAULTS = {
   /** 業務ページのアクション（n8n の pages/<orgId>/<hook>）のタイムアウト */
   PAGE_ACTION_TIMEOUT_MS: 10_000,
   RLS_MODE: 'off',
+  FLOW_DESIGN_LLM: 'off',
+  FLOW_DESIGN_CLAUDE_BIN: 'claude',
   SUPABASE_STORAGE_BUCKET: 'org-files',
   ADMIN_SLACK_CHANNEL: '#org-ai-admin',
   CAPABILITY_CONFIDENCE_THRESHOLD: 0.7,
@@ -292,6 +300,23 @@ export const config = {
    */
   get pagesSampleMode(): boolean {
     return readEnv().PAGES_SAMPLE_MODE === 'true' && !this.isProduction;
+  },
+  /**
+   * 業務の設計で使う LLM の口（off | ai-engine | claude-cli）。知らない値は off。
+   * claude-cli は手元で試すだけ（本番では off に倒す。LLM 呼び出しは本番では必ず ai-engine の LLMRouter を通す）。
+   */
+  get flowDesignLlm(): 'off' | 'ai-engine' | 'claude-cli' {
+    const v = (readEnv().FLOW_DESIGN_LLM ?? ENV_DEFAULTS.FLOW_DESIGN_LLM).trim().toLowerCase();
+    if (v === 'ai-engine') return 'ai-engine';
+    if (v === 'claude-cli' && !this.isProduction) return 'claude-cli';
+    return 'off';
+  },
+  get flowDesignClaudeBin(): string {
+    return readEnv().FLOW_DESIGN_CLAUDE_BIN?.trim() || ENV_DEFAULTS.FLOW_DESIGN_CLAUDE_BIN;
+  },
+  /** 子プロセス（claude-cli）に渡す env の元。ANTHROPIC_API_KEY は使う側（llm-claude-cli.ts）が必ず消す */
+  get childProcessEnv(): Readonly<Record<string, string | undefined>> {
+    return { ...process.env };
   },
   /** 業務ページのアクションのタイムアウト（ms）。不正値・0 以下は既定値 */
   get pageActionTimeoutMs(): number {

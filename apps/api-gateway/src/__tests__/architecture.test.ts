@@ -172,6 +172,12 @@ describe('A6: 業務フローとキャンバスの経路は n8n の public API �
     const src = files.find((f) => f.rel === 'services/n8n/webhook-call.ts')!.src;
     expect(/n8nApiKey|\/api\/v1\/|n8n-workflow-builder/.test(code(src))).toBe(false);
   });
+  it('業務の設計（動的ワークフロー）の経路も n8n の public API・n8n-workflow-builder・webhook に触れない（docs/design/dynamic-workflow.md §4）', () => {
+    const design = files.filter((f) => f.rel === 'routes/flow-design.ts' || f.rel.startsWith('services/flow-design/'));
+    expect(design.map((f) => f.rel)).toEqual(expect.arrayContaining(['routes/flow-design.ts', 'services/flow-design/adopt.ts']));
+    const bad = design.filter((f) => /n8n|\/api\/v1\/|\/webhook\//i.test(code(f.src))).map((f) => f.rel);
+    expect(bad).toEqual([]);
+  });
   it('部品の URL は webhook/parts/<key> の 1 か所だけで組み立てる（T6・T7）', () => {
     const builders = FLOW_FILES.filter((f) => /\/webhook\//.test(code(f.src))).map((f) => f.rel);
     expect(builders).toEqual(['services/flows/part-client.ts']);

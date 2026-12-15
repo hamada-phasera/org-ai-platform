@@ -61,7 +61,8 @@ type TenantDelegateKey =
   | 'pageActionLog'
   | 'canvas'
   | 'flow'
-  | 'flowRun';
+  | 'flowRun'
+  | 'flowDesignSession';
 type ChildDelegateKey = 'message' | 'taskLog' | 'requiredCredential' | 'flowVersion';
 
 /** テナントクライアント（トランザクションの中で使う形）。 */
