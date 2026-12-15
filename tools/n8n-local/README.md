@@ -22,9 +22,9 @@ npx の n8n は Node の版に左右される（n8n が対応する LTS の Node
 ## サロンの To-Be を読み込む
 
 ```bash
-npm run export:n8n             # eval/flow-design/out/salon-tobe.n8n.json（承認で止まる）
-npm run export:n8n -- --demo   # eval/flow-design/out/salon-tobe.demo.n8n.json（承認はデモでは自動・1 秒で再開）
-npm run export:n8n -- --fixture=salon-hand --demo   # 手で作った例（承認の Wait あり）→ out/salon-hand-tobe*.n8n.json
+npm run export:n8n             # eval/flow-design/out/salon-tobe-1.n8n.json, -2 …（Claude が出した採用案すべて。承認で止まる）
+npm run export:n8n -- --demo   # eval/flow-design/out/salon-tobe-1.demo.n8n.json …（フォームの代わりにサンプル入力で走り、承認はデモでは自動・1 秒で再開）
+npm run export:n8n -- --fixture=salon-hand --demo   # 手で作った例（承認の Wait あり）→ out/salon-hand-tobe-*.n8n.json
 ```
 
 1. n8n の画面で Workflows → 右上の「…」→ **Import from File** → 上の JSON を選ぶ
@@ -38,6 +38,7 @@ npm run export:n8n -- --fixture=salon-hand --demo   # 手で作った例（承�
 |---|---|
 | きっかけ（手動・定期・フォーム） | Manual Trigger・Schedule Trigger・Form Trigger |
 | AI | Code（固定の下書き文を返すスタブ。本物の LLM は呼ばない） |
+| 値の受け渡し `{{ node.key }}` | n8n の式 `={{ $('<ノード名>').item.json.key }}`（`run.date` は `$now`、`run.id` は `$execution.id`） |
 | 確認（人の承認） | Wait（承認 URL で再開）。外へ送るノードの直前に確認が無ければ「送る前の承認」を足す |
 | データ | Set（スタブ。FLOW の DB には触れない） |
 | 部品・送信（Slack・メール・LINE） | Code（"[stub] 送信したことにする" を返すだけ。外へは送らない） |
@@ -46,4 +47,4 @@ npm run export:n8n -- --fixture=salon-hand --demo   # 手で作った例（承�
 
 HTTP Request・Slack・Gmail などの本物の連携ノードは出さない（テストで固定）。資格情報（credentials）も入れない。
 
-実際に Claude で出した既定の案（`salon-tobe.n8n.json`）は「フォーム → 保存」で承認が無い。承認の Wait を見せるときは `salon-hand` を使う（手で作った例）。
+既定の案（`salon-tobe-*.n8n.json`）は Claude が実際に出したもの（2 本。うち「施術カルテの記録」に承認の Wait がある）。`--demo` 版は「Execute workflow」だけで最後まで走る（フォームの代わりに架空の値の「サンプル入力」）。`salon-hand` は手で作った例。

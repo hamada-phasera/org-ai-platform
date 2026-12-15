@@ -586,3 +586,5 @@ flowchart TD
 | 11 | 画面（web） | 未実装 | `FlowDesignPage.tsx` は次のチャンク |
 | 12 | 評価 | `eval/flow-design/`。採点は語の一致の候補＋人が確かめた `mapping`。M4 は (a) だけ、M5 は人の作業 | T11（44px）は並びの関数では判定できないので M4(a) に入れていない |
 | 13 | n8n への書き出し（範囲の追加） | `packages/shared-types/src/flow-export-n8n.ts` と `npm run export:n8n`、`tools/n8n-local/` | 大学の発表用（非商用）。FLOW の DSL が正本で、採用した定義の写しを n8n の JSON にするだけ。スタブだけで外へは送らず、承認は Wait。gateway の実行経路・`index.ts` からは読まない（architecture.test で固定）。§2 の「n8n は運営の部品だけ」の線は FLOW 本体では変えていない |
+| 14 | 書き出しの式と --demo | FLOW の参照を n8n の式（`$('名前').item.json.key`・`$now`・`$execution.id`）に直す。`--demo` はフォームのきっかけを Manual Trigger ＋架空の値の「サンプル入力」に替える | 書き出しの写しの中だけの話（FLOW 本体は変えない） |
+| 15 | プロンプト asis-2 / tobe-3 と痛みの取りこぼし検査 | すべての痛みをフローか gaps に出すことを必須にし、`uncoveredPains` で取りこぼしを見つけたら 1 回だけ直させる（直した案が検証に落ちたら 1 回目の案を使う） | 設計に無い規則の検査を 1 つ足した（検証の失敗ではないので、落とさずに直させるだけ）。同じ題材で直しているので合わせ込みの恐れあり（2 つ目の題材で確かめる） |
