@@ -178,6 +178,11 @@ describe('A6: 業務フローとキャンバスの経路は n8n の public API �
     const bad = design.filter((f) => /n8n|\/api\/v1\/|\/webhook\//i.test(code(f.src))).map((f) => f.rel);
     expect(bad).toEqual([]);
   });
+  it('n8n への書き出し（shared-types の flow-export-n8n。発表用）は gateway のどこからも読まない', () => {
+    expect(files.filter((f) => /flow-export-n8n|exportFlowToN8n/.test(code(f.src))).map((f) => f.rel)).toEqual([]);
+    const index = readFileSync(resolve(SRC, '../../../packages/shared-types/src/index.ts'), 'utf8');
+    expect(index).not.toMatch(/flow-export-n8n/);
+  });
   it('部品の URL は webhook/parts/<key> の 1 か所だけで組み立てる（T6・T7）', () => {
     const builders = FLOW_FILES.filter((f) => /\/webhook\//.test(code(f.src))).map((f) => f.rel);
     expect(builders).toEqual(['services/flows/part-client.ts']);
