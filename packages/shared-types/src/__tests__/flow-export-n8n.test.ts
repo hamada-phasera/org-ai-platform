@@ -1,6 +1,7 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- n8n の JSON の parameters を読むテスト */
 import { describe, it, expect } from 'vitest';
 import { FLOW_PARTS, FLOW_TEMPLATES, flowDefinitionSchema, type FlowDefinition } from '../index';
-import { N8N_DEMO_APPROVAL_NOTE, N8N_EXPORT_NODE_TYPES, exportFlowToN8n, stableUuid, type N8nWorkflow } from '../flow-export-n8n';
+import { N8N_DEMO_APPROVAL_NOTE, N8N_EXPORT_NODE_TYPES, exportFlowToN8n, sampleValueOf, stableUuid, type N8nWorkflow } from '../flow-export-n8n';
 
 /** 確認の無い送信（LINE）・部品の送信（メール）・分岐・データを含む定義 */
 const MIXED: FlowDefinition = {
@@ -132,5 +133,87 @@ describe('exportFlowToN8n', () => {
     expect(JSON.stringify(exportFlowToN8n(MIXED, { parts: FLOW_PARTS, name: '予約のやること' }))).toBe(JSON.stringify(a));
     expect(stableUuid('x')).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-a[0-9a-f]{3}-[0-9a-f]{12}$/);
     expect(a).toMatchSnapshot();
+  });
+});
+
+describe('式の変換（FLOW の {{ node.key }} → n8n の式）', () => {
+  /** n8n の式 $('名前') が指す名前 */
+  const refNames = (wf: N8nWorkflow) => [...JSON.stringify(wf).matchAll(/\$\('((?:[^'\\]|\\.)*)'\)/g)].map((m) => m[1]);
+  /** FLOW の生の参照（{{ x.y }}。n8n の式は $ で始まるので当たらない） */
+  const RAW_FLOW_REF = /\{\{\s*[a-z][a-z0-9_]*\.[A-Za-z][A-Za-z0-9_]*\s*\}\}/;
+
+  it('値は "=" で始まる n8n の式になり、参照先のノード名が実在する', () => {
+    const wf = exportFlowToN8n(MIXED, { parts: FLOW_PARTS });
+    const page = byName(wf, '結果').parameters as any;
+    expect(page.assignments.assignments[0]).toMatchObject({ name: 'todo', value: "={{ $('やること').item.json.text }}", type: 'string' });
+    const names = new Set(wf.nodes.map((n) => n.name));
+    const refs = refNames(wf);
+    expect(refs.length).toBeGreaterThan(0);
+    for (const r of refs) expect(names.has(r), r).toBe(true);
+  });
+
+  it('分岐の left も式になる（比べ方も写す）', () => {
+    const cond = (byName(exportFlowToN8n(MIXED, { parts: FLOW_PARTS }), '多いか').parameters as any).conditions.conditions[0];
+    expect(cond.leftValue).toBe("={{ $('商談').item.json.count }}");
+    expect(cond.rightValue).toBe(3);
+    expect(cond.operator).toEqual({ type: 'number', operation: 'gt' });
+  });
+
+  it('組み込みは $now / $execution.id / 固定の「組織」、フォームの値は項目の表示名で引く', () => {
+    const def: FlowDefinition = {
+      nodes: [
+        { id: 'form', type: 'trigger', label: '入力', config: { mode: 'form', fields: [{ key: 'menu', label: 'メニュー', type: 'text' }] } },
+        { id: 'out', type: 'output', label: '結果', config: { kind: 'page', values: { a: '{{run.date}} {{run.id}}', b: '{{org.name}}', c: '{{form.menu}}' } } },
+      ],
+      edges: [{ from: 'form', to: 'out' }],
+    };
+    const v = (byName(exportFlowToN8n(def), '結果').parameters as any).assignments.assignments.map((x: any) => x.value);
+    expect(v).toEqual(['={{ $now.toISODate() }} {{ $execution.id }}', '組織', "={{ $('入力').item.json[\"メニュー\"] }}"]);
+  });
+
+  it('FLOW の生の {{x.y}} が書き出しのどこにも残らない（テンプレート・混在の定義・デモ）', () => {
+    for (const def of [MIXED, SEND_NO_CHECK, ...Object.values(FLOW_TEMPLATES).map((t) => t.definition)]) {
+      for (const demo of [false, true]) {
+        const text = JSON.stringify(exportFlowToN8n(def, { parts: FLOW_PARTS, demo }));
+        expect(RAW_FLOW_REF.test(text), text.match(RAW_FLOW_REF)?.[0]).toBe(false);
+      }
+    }
+  });
+});
+
+describe('--demo（サンプル入力で最後まで走る）', () => {
+  it('フォームのきっかけは Manual Trigger に替わり、直後に「サンプル入力」の Set が入る', () => {
+    const wf = exportFlowToN8n(MIXED, { parts: FLOW_PARTS, demo: true });
+    expect(byName(wf, '予約の入力').type).toBe('n8n-nodes-base.manualTrigger');
+    expect(wf.nodes.some((n) => n.type === 'n8n-nodes-base.formTrigger')).toBe(false);
+    const sample = byName(wf, 'サンプル入力');
+    expect(sample.type).toBe('n8n-nodes-base.set');
+    expect((sample.parameters as any).assignments.assignments.map((a: any) => [a.name, a.value])).toEqual([['menu', 'セット']]);
+    expect(wf.connections['予約の入力'].main[0].map((c) => c.node)).toEqual(['サンプル入力']);
+    expect(wf.connections['サンプル入力'].main[0].map((c) => c.node)).toEqual(['やること']);
+  });
+
+  it('下流のフォームの参照はサンプル入力を指す・Wait は 1 秒', () => {
+    const def: FlowDefinition = {
+      nodes: [
+        { id: 'form', type: 'trigger', label: '入力', config: { mode: 'form', fields: [{ key: 'when', label: '日時', type: 'text' }, { key: 'menu', label: 'メニュー', type: 'text' }] } },
+        { id: 'check', type: 'approval', label: '確認', config: { message: 'ok' } },
+        { id: 'out', type: 'output', label: '結果', config: { kind: 'page', values: { m: '{{form.menu}}' } } },
+      ],
+      edges: [
+        { from: 'form', to: 'check' },
+        { from: 'check', to: 'out' },
+      ],
+    };
+    const wf = exportFlowToN8n(def, { demo: true });
+    expect((byName(wf, '結果').parameters as any).assignments.assignments[0].value).toBe("={{ $('サンプル入力').item.json.menu }}");
+    expect((byName(wf, 'サンプル入力').parameters as any).assignments.assignments.map((a: any) => a.value)).toEqual(['2026-12-18 14:00', 'よもぎ蒸し']);
+    expect(byName(wf, '確認').parameters).toEqual({ resume: 'timeInterval', amount: 1, unit: 'seconds' });
+  });
+
+  it('サンプルの値に電話・メールらしい実在の値を入れない', () => {
+    expect(sampleValueOf({ key: 't', label: '電話', type: 'tel' })).not.toMatch(/\d{2,4}-\d{2,4}-\d{3,4}/);
+    expect(sampleValueOf({ key: 'e', label: 'メール', type: 'email' })).toBe('sample@example.invalid');
+    expect(sampleValueOf({ key: 'n', label: 'お客様名', type: 'text' })).toBe('サンプルのお客さま');
   });
 });
