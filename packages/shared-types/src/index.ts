@@ -598,3 +598,4 @@ export * from './flows';
 export * from './flow-parts';
 export * from './flow-templates';
 export * from './flow-page';
+export * from './work-graph';
