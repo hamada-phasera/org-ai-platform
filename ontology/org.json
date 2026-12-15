@@ -1,6 +1,6 @@
 {
   "id": "https://org-ai-platform.local/ontology",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "source": {
     "schema": "packages/db-schema/prisma/schema.prisma",
     "measuredAt": "2026-09-13",
@@ -743,6 +743,144 @@
           "prefLabel": "その他",
           "altLabel": [],
           "status": "active"
+        }
+      ]
+    },
+    "workElementKind": {
+      "label": "業務グラフの点の種類",
+      "boundTo": [
+        "WorkGraphNode.kind"
+      ],
+      "_note": "動的ワークフローの As-Is 業務グラフ（docs/design/dynamic-workflow.md §3.4）。FlowDesignSession.asIsGraph の JSON の中にあり DB の列ではないので観測は無い。値は shared-types の WORK_ELEMENT_KINDS とテストで突き合わせる",
+      "concepts": [
+        {
+          "id": "role",
+          "prefLabel": "役割",
+          "altLabel": [
+            "担当",
+            "人"
+          ],
+          "status": "active"
+        },
+        {
+          "id": "task",
+          "prefLabel": "作業",
+          "altLabel": [
+            "手順",
+            "仕事"
+          ],
+          "status": "active"
+        },
+        {
+          "id": "tool",
+          "prefLabel": "道具",
+          "altLabel": [
+            "システム",
+            "画面"
+          ],
+          "status": "active"
+        },
+        {
+          "id": "info",
+          "prefLabel": "情報",
+          "altLabel": [
+            "記録",
+            "データ"
+          ],
+          "status": "active"
+        },
+        {
+          "id": "pain",
+          "prefLabel": "痛み",
+          "altLabel": [
+            "困りごと",
+            "課題"
+          ],
+          "status": "active"
+        },
+        {
+          "id": "trigger",
+          "prefLabel": "きっかけ",
+          "altLabel": [
+            "契機",
+            "起点"
+          ],
+          "status": "active"
+        }
+      ]
+    },
+    "workRelation": {
+      "label": "業務グラフの線の種類",
+      "boundTo": [
+        "WorkGraphEdge.rel"
+      ],
+      "_note": "from / to は線の元と先の点の種類（workElementKind）。値は shared-types の WORK_RELATIONS・WORK_RELATION_ENDS とテストで突き合わせる",
+      "concepts": [
+        {
+          "id": "performs",
+          "prefLabel": "担う",
+          "altLabel": [
+            "する"
+          ],
+          "status": "active",
+          "from": "role",
+          "to": "task"
+        },
+        {
+          "id": "uses",
+          "prefLabel": "使う",
+          "altLabel": [],
+          "status": "active",
+          "from": "task",
+          "to": "tool"
+        },
+        {
+          "id": "reads",
+          "prefLabel": "読む",
+          "altLabel": [
+            "見る"
+          ],
+          "status": "active",
+          "from": "task",
+          "to": "info"
+        },
+        {
+          "id": "writes",
+          "prefLabel": "書く",
+          "altLabel": [
+            "記録する"
+          ],
+          "status": "active",
+          "from": "task",
+          "to": "info"
+        },
+        {
+          "id": "next",
+          "prefLabel": "次に",
+          "altLabel": [
+            "続いて"
+          ],
+          "status": "active",
+          "from": "task",
+          "to": "task"
+        },
+        {
+          "id": "hurts",
+          "prefLabel": "困らせる",
+          "altLabel": [],
+          "status": "active",
+          "from": "pain",
+          "to": "task"
+        },
+        {
+          "id": "starts",
+          "prefLabel": "始める",
+          "altLabel": [
+            "起動する"
+          ],
+          "status": "active",
+          "from": "trigger",
+          "to": "task"
         }
       ]
     }
