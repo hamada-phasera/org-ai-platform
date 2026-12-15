@@ -11,6 +11,7 @@ import {
   cloneFlowTemplate,
   composePage,
   describeProposalIssues,
+  proposalAsIsRefs,
   type FlowProposal,
   type PageDefinition,
   type ViewPreset,
@@ -68,6 +69,15 @@ export function viewsOf(proposal: Pick<FlowProposal, 'flows'>, profile: ViewProf
   });
 }
 
+/**
+ * 案が触れていない痛みの ID（どのフローの trace.pains にも、どの gaps の asIs にも無い）。
+ * 検証（checkProposal）とは別の「取りこぼし」の検査。落とさずに 1 回だけ直させる材料にする。
+ */
+export function uncoveredPains(graph: Pick<WorkGraph, 'nodes'>, proposal: Pick<FlowProposal, 'flows' | 'gaps'>): string[] {
+  const seen = proposalAsIsRefs(proposal);
+  return graph.nodes.filter((n) => n.kind === 'pain' && !seen.has(n.id)).map((n) => n.id);
+}
+
 export async function draftProposal(
   llm: FlowDesignLlm,
   input: { graph: WorkGraph; profile: ViewProfile },
@@ -75,6 +85,18 @@ export async function draftProposal(
   const candidates = findCandidates(input.graph);
   let retryIssues: string[] | undefined;
   let lastIssues: string[] = [];
+  /** 1 回目に検証は通ったが痛みを取りこぼした案（直した案が検証に落ちたらこちらを使う） */
+  let firstValid: { proposal: FlowProposal; attempts: number } | null = null;
+  const done = (proposal: FlowProposal, attempts: number): ToBeResult => ({
+    proposal,
+    views: viewsOf(proposal, input.profile),
+    candidates,
+    attempts,
+    fallback: false,
+    issues: [],
+    promptVersion: TOBE_PROMPT_VERSION,
+    catalogVersion: candidates.catalogVersion,
+  });
   for (let attempts = 1; attempts <= 2; attempts += 1) {
     const raw = await llm.draftToBe({ graph: input.graph, candidates, profile: input.profile, retryIssues });
     const checked = checkProposal(raw, { graph: input.graph, parts: FLOW_PARTS });
@@ -85,17 +107,13 @@ export async function draftProposal(
         promptVersion: TOBE_PROMPT_VERSION,
         catalogVersion: candidates.catalogVersion,
       };
-      return {
-        proposal,
-        views: viewsOf(proposal, input.profile),
-        candidates,
-        attempts,
-        fallback: false,
-        issues: [],
-        promptVersion: TOBE_PROMPT_VERSION,
-        catalogVersion: candidates.catalogVersion,
-      };
+      const missing = uncoveredPains(input.graph, proposal);
+      if (missing.length === 0 || attempts >= 2) return done(proposal, attempts);
+      firstValid = { proposal, attempts };
+      retryIssues = missing.map((id) => `痛み "${id}" がどのフローの trace.pains にも gaps の asIs にもありません。フローで解くか、gaps に理由つきで出してください`);
+      continue;
     }
+    if (firstValid) return done(firstValid.proposal, attempts);
     lastIssues = describeProposalIssues(checked.issues);
     retryIssues = lastIssues;
   }

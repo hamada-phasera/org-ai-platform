@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { FLOW_TEMPLATES, flowDefinitionSchema, type ViewProfile, type WorkGraph } from '@org-ai/shared-types';
 import { FlowDesignLlmError, aiEngineFlowDesignLlm, fixtureLlm, parseJsonFromText } from '../../src/services/flow-design/llm';
 import { FlowDesignInvalidOutputError, extractAsIs } from '../../src/services/flow-design/asis';
-import { draftProposal } from '../../src/services/flow-design/tobe';
+import { draftProposal, uncoveredPains } from '../../src/services/flow-design/tobe';
 import { FLOW_DESIGN_CATALOG_VERSION, findCandidates } from '../../src/services/flow-design/candidates';
 import { buildAsIsPrompt, buildToBePrompt } from '../../src/services/flow-design/prompts';
 import { childEnvWithoutApiKey, claudeCliFlowDesignLlm, promptText } from '../../src/services/flow-design/llm-claude-cli';
@@ -121,6 +121,25 @@ describe('draftProposal（候補 → 下書き → 検証 → 1 回だけ直す 
     expect(r.issues.length).toBeGreaterThan(0);
     expect(r.proposal.flows[0].definition).toEqual(FLOW_TEMPLATES.sns_post.definition);
     expect(r.proposal.gaps.map((g) => g.asIs[0])).toEqual(['t_enter', 't_notice', 't_post']);
+  });
+
+  it('痛みを取りこぼした案は、取りこぼした痛みを渡して 1 回だけ直させる（直れば直した案）', async () => {
+    const missing = { ...PROPOSAL, gaps: [] };
+    const llm = fixtureLlm({ asIs: [], toBe: [missing, PROPOSAL] });
+    const r = await draftProposal(llm, { graph: GRAPH, profile: PROFILE });
+    expect(r.attempts).toBe(2);
+    expect(r.fallback).toBe(false);
+    expect((llm.calls[1].request as any).retryIssues).toEqual([expect.stringContaining('痛み "p_dup"')]);
+    expect(uncoveredPains(GRAPH, r.proposal)).toEqual([]);
+  });
+
+  it('直した案が検証に落ちたら、1 回目の（検証を通った）案を使う（テンプレートには落とさない）', async () => {
+    const missing = { ...PROPOSAL, gaps: [] };
+    const llm = fixtureLlm({ asIs: [], toBe: [missing, { flows: 'x', gaps: [] }] });
+    const r = await draftProposal(llm, { graph: GRAPH, profile: PROFILE });
+    expect(r.fallback).toBe(false);
+    expect(r.proposal.flows[0].name).toBe('お知らせのメール');
+    expect(uncoveredPains(GRAPH, r.proposal)).toEqual(['p_dup']);
   });
 
   it('LLM に渡すのは図と候補だけ（伏せる前の文章は渡らない）', async () => {

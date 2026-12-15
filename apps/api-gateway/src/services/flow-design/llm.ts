@@ -14,8 +14,8 @@
 import type { ViewProfile, WorkGraph } from '@org-ai/shared-types';
 import type { FlowDesignCandidates } from './candidates';
 
-export const ASIS_PROMPT_VERSION = 'asis-1';
-export const TOBE_PROMPT_VERSION = 'tobe-2';
+export const ASIS_PROMPT_VERSION = 'asis-2';
+export const TOBE_PROMPT_VERSION = 'tobe-3';
 
 export interface AsIsRequest {
   maskedText: string;
