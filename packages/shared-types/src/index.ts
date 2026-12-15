@@ -600,3 +600,4 @@ export * from './flow-templates';
 export * from './flow-page';
 export * from './work-graph';
 export * from './flow-proposal';
+export * from './view-profile';
