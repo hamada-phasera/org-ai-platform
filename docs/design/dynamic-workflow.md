@@ -569,4 +569,20 @@ flowchart TD
 
 ## 実装メモ（設計から外れた点・実装で決めた点）
 
-（実装の進みに合わせて追記する）
+`feat/dynamic-workflow` で作ったもの（P0〜P3 の土台と評価・n8n への書き出し）と、この設計書から外れた点。
+
+| # | 項目 | 実装 | 設計書との違い・理由 |
+|---|---|---|---|
+| 1 | 線の種類 | `performs` `uses` `reads` `writes` `next` `hurts` `starts` の **7 種** | §3.4 は「6 つ」と書いたが列挙は 7 つ。列挙どおり 7 種にした（ontology の `workRelation` も 7） |
+| 2 | 表 | `FlowDesignSession` 1 表だけ（伏せ字済みの文・図・案・採用したフローの id） | §4 の `FlowProposal` 表は作らず、案は `FlowDesignSession.proposal` に入れた。`PageViewPreset` 表は未作成（`composePage`・`ViewPreset` は shared-types の純粋関数だけ） |
+| 3 | LLM の口 | gateway の `FlowDesignLlm`（fixture / claude-cli / ai-engine の空実装）。`FLOW_DESIGN_LLM` で選ぶ（既定 off・本番は claude-cli を選べない） | §4 の ai-engine の `/flow-design/asis` `/tobe` と `TaskKind` は未実装。そのため AILog・月間 AI 回数にはまだ数えていない。claude-cli は手元の評価専用（子プロセスに `ANTHROPIC_API_KEY` を渡さない） |
+| 4 | 再現性の保存 | 未実装 | §3.8 の `hash(入力, 版)` での結果の保存は無い。評価の M7 の「保存あり」は未確認 |
+| 5 | As-Is のやり直し | 形が壊れている・根拠が文に無い → 1 回だけやり直し。形がまだ壊れていればエラー、根拠が無い点は「推測」の印 | 設計どおり。聞き返しのフォームは未実装（欠け `gap` を返すだけ） |
+| 6 | 権限 | 聞き取りから採用まで ADMIN 以上 | D-4 の推し（入力と As-Is の確認は MEMBER 以上）より狭い。決まったら広げる |
+| 7 | 伏せ字 | `mask-person`: 電話・メール・URL・郵便番号・敬称つきの名前・組織のメンバー名（引数） | 役割の札（`[スタッフA]`）は付けない（`[人n]` だけ）。ルートはメンバー名をまだ渡していない（User は全体モデルでテナントクライアントから読めないため、別の読み口が要る）。敬称の無い名前は漏れる（テストで既知の漏れとして固定） |
+| 8 | 人が直した図 | 確認のときに直した図を受け、ラベルと根拠も伏せてから保存 | 設計に無い守り。人が名前を打ち込んでも残さない |
+| 9 | 画面の正本 | 出力ビルダーの最初の案に「履歴の一覧」と（確認があるフローなら）「承認の案内」を足したもの | スマホの並び（一覧・案内）に要るブロックを正本に入れた。タブレットの「表は 5 列まで」・スマホの「直近 3 件」は、並びと表示だけの `ViewPreset` では表せないので未対応 |
+| 10 | 採用 | 既存の `createEmptyFlow` に初期定義と `enabled: false` を渡せるようにし、それだけで作る。保存した案はもう一度 `checkProposal` に通す | 設計どおり（新しい作成経路は作らない）。監査の meta に `origin: 'flow-design'` |
+| 11 | 画面（web） | 未実装 | `FlowDesignPage.tsx` は次のチャンク |
+| 12 | 評価 | `eval/flow-design/`。採点は語の一致の候補＋人が確かめた `mapping`。M4 は (a) だけ、M5 は人の作業 | T11（44px）は並びの関数では判定できないので M4(a) に入れていない |
+| 13 | n8n への書き出し（範囲の追加） | `packages/shared-types/src/flow-export-n8n.ts` と `npm run export:n8n`、`tools/n8n-local/` | 大学の発表用（非商用）。FLOW の DSL が正本で、採用した定義の写しを n8n の JSON にするだけ。スタブだけで外へは送らず、承認は Wait。gateway の実行経路・`index.ts` からは読まない（architecture.test で固定）。§2 の「n8n は運営の部品だけ」の線は FLOW 本体では変えていない |
