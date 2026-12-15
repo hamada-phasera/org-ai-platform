@@ -13,10 +13,12 @@
   "scripts": {
     "dev": "concurrently \"npm run dev --workspace=apps/api-gateway\" \"npm run dev --workspace=apps/web\"",
     "build": "turbo build",
-    "typecheck": "npm run typecheck --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present && npm run typecheck:eval",
+    "typecheck:eval": "tsc -p eval/flow-design/tsconfig.json",
     "lint": "eslint .",
-    "test": "npm run test --workspaces --if-present && npm run test:scripts",
+    "test": "npm run test --workspaces --if-present && npm run test:scripts && npm run test:eval",
     "test:scripts": "node --test scripts/__tests__/*.test.mjs",
+    "test:eval": "vitest run --root eval/flow-design",
     "test:int": "npm run test:int --workspace=apps/api-gateway",
     "test:coverage": "npm run test:coverage --workspaces --if-present",
     "prisma:generate": "npm run generate --workspace=packages/db-schema",
@@ -38,7 +40,9 @@
     "stripe:bootstrap": "node scripts/stripe-bootstrap.mjs",
     "ontology:check": "node scripts/ontology-drift.mjs ontology/org.json ontology/observed.json --out ontology/out",
     "ontology:ttl": "mkdir -p ontology/out && node scripts/ontology-export-ttl.mjs ontology/org.json > ontology/out/org.ttl",
-    "check:deploy": "node scripts/check-deploy-config.mjs"
+    "check:deploy": "node scripts/check-deploy-config.mjs",
+    "eval:flow-design": "tsx --tsconfig eval/flow-design/tsconfig.json eval/flow-design/run.ts",
+    "export:n8n": "tsx --tsconfig eval/flow-design/tsconfig.json eval/flow-design/export-n8n.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -39,6 +39,8 @@ export const PAGE_ACTION_RATE_LIMIT = { max: 60, timeWindow: MINUTE_MS } as cons
 export const FLOW_SAVE_RATE_LIMIT = { max: 60, timeWindow: MINUTE_MS } as const;
 /** 業務フローの実行（POST /api/flows/:id/runs。チャンク 5 で使う）。IP ごと 30 回/分 */
 export const FLOW_RUN_RATE_LIMIT = { max: 30, timeWindow: MINUTE_MS } as const;
+/** 業務の設計の LLM を呼ぶ経路（POST /api/flow-design/sessions/:id/asis・/proposal）。IP ごと 10 回/分 */
+export const FLOW_DESIGN_RATE_LIMIT = { max: 10, timeWindow: MINUTE_MS } as const;
 
 /** 制限しないパス（前方一致。クエリは除いて比べる）。 */
 const EXEMPT_PREFIXES = ['/api/webhooks/stripe', '/api/webhooks/line'];

@@ -1,0 +1,619 @@
+{
+  "note": "手で作った LLM の返事（LLM の出力ではない）。承認（Wait）を含むフローを n8n で見せるための例。npm run export:n8n -- --fixture=salon-hand",
+  "asIs": [
+    {
+      "nodes": [
+        {
+          "id": "r_customer",
+          "kind": "role",
+          "label": "お客さま",
+          "evidence": "お客さまは予約サイトだと"
+        },
+        {
+          "id": "r_staff",
+          "kind": "role",
+          "label": "スタッフ",
+          "orgRole": "MEMBER",
+          "evidence": "スタッフが管理画面に手で入れる"
+        },
+        {
+          "id": "r_owner",
+          "kind": "role",
+          "label": "オーナー",
+          "orgRole": "OWNER",
+          "evidence": "オーナーがスマホから差し替えたい"
+        },
+        {
+          "id": "r_este",
+          "kind": "role",
+          "label": "エステ担当",
+          "orgRole": "MEMBER",
+          "evidence": "エステができるのは 1 人だけ"
+        },
+        {
+          "id": "t_book_site",
+          "kind": "task",
+          "label": "予約サイトで予約する",
+          "evidence": "予約は予約サイトと"
+        },
+        {
+          "id": "t_enter",
+          "kind": "task",
+          "label": "LINE・電話の予約を手で入れる",
+          "evidence": "LINE や電話の分はスタッフが管理画面に手で入れる"
+        },
+        {
+          "id": "t_close",
+          "kind": "task",
+          "label": "もう片方の部屋を閉じる",
+          "evidence": "もう片方の部屋を管理画面で手で閉じる"
+        },
+        {
+          "id": "t_prep",
+          "kind": "task",
+          "label": "温めの前の枠を空ける",
+          "evidence": "その前の枠を手で空けている"
+        },
+        {
+          "id": "t_este",
+          "kind": "task",
+          "label": "出勤を見てエステを受ける",
+          "evidence": "その人の出勤を見て受ける"
+        },
+        {
+          "id": "t_treat",
+          "kind": "task",
+          "label": "施術する",
+          "evidence": "施術のあと"
+        },
+        {
+          "id": "t_write",
+          "kind": "task",
+          "label": "紙のカルテに書く",
+          "evidence": "様子を紙のカルテに手で書く"
+        },
+        {
+          "id": "t_read",
+          "kind": "task",
+          "label": "来店前に紙を探して読む",
+          "evidence": "来店前に紙を探して読む"
+        },
+        {
+          "id": "t_notice",
+          "kind": "task",
+          "label": "お知らせの画像を差し替える",
+          "evidence": "お知らせの画像はオーナーがスマホから差し替えたい"
+        },
+        {
+          "id": "o_admin",
+          "kind": "tool",
+          "label": "予約サイトの管理画面",
+          "evidence": "予約サイトの管理画面"
+        },
+        {
+          "id": "o_paper",
+          "kind": "tool",
+          "label": "紙のカルテ",
+          "evidence": "紙のカルテ"
+        },
+        {
+          "id": "o_device",
+          "kind": "tool",
+          "label": "iPad・スマホ",
+          "evidence": "iPad とスマホを指で使う"
+        },
+        {
+          "id": "i_slots",
+          "kind": "info",
+          "label": "空き",
+          "evidence": "管理画面が空きの正"
+        },
+        {
+          "id": "p_dup",
+          "kind": "pain",
+          "label": "閉じ忘れで重なる",
+          "evidence": "閉じ忘れて年に数回重なる"
+        },
+        {
+          "id": "p_manual",
+          "kind": "pain",
+          "label": "手で入れる手間",
+          "evidence": "手で入れる"
+        },
+        {
+          "id": "p_prep",
+          "kind": "pain",
+          "label": "準備の枠を手で空ける",
+          "evidence": "その前の枠を手で空けている"
+        },
+        {
+          "id": "p_one",
+          "kind": "pain",
+          "label": "エステは1人だけ",
+          "evidence": "エステができるのは 1 人だけ"
+        },
+        {
+          "id": "p_notime",
+          "kind": "pain",
+          "label": "打ち込む時間がない",
+          "evidence": "終わったあとに打ち込む時間はない"
+        },
+        {
+          "id": "p_place",
+          "kind": "pain",
+          "label": "書く場所が人で違う",
+          "evidence": "書く場所は人によって違う"
+        },
+        {
+          "id": "p_files",
+          "kind": "pain",
+          "label": "紙が30冊ある",
+          "evidence": "ファイルは 30 冊ほど"
+        },
+        {
+          "id": "g_set",
+          "kind": "trigger",
+          "label": "セット予約が入る",
+          "evidence": "セットの予約が入ると"
+        },
+        {
+          "id": "g_visit",
+          "kind": "trigger",
+          "label": "来店の前",
+          "evidence": "来店前に"
+        }
+      ],
+      "edges": [
+        {
+          "from": "r_customer",
+          "to": "t_book_site",
+          "rel": "performs"
+        },
+        {
+          "from": "r_staff",
+          "to": "t_enter",
+          "rel": "performs"
+        },
+        {
+          "from": "r_staff",
+          "to": "t_close",
+          "rel": "performs"
+        },
+        {
+          "from": "r_staff",
+          "to": "t_prep",
+          "rel": "performs"
+        },
+        {
+          "from": "r_staff",
+          "to": "t_este",
+          "rel": "performs"
+        },
+        {
+          "from": "r_este",
+          "to": "t_treat",
+          "rel": "performs"
+        },
+        {
+          "from": "r_staff",
+          "to": "t_write",
+          "rel": "performs"
+        },
+        {
+          "from": "r_staff",
+          "to": "t_read",
+          "rel": "performs"
+        },
+        {
+          "from": "r_owner",
+          "to": "t_notice",
+          "rel": "performs"
+        },
+        {
+          "from": "t_enter",
+          "to": "o_admin",
+          "rel": "uses"
+        },
+        {
+          "from": "t_close",
+          "to": "o_admin",
+          "rel": "uses"
+        },
+        {
+          "from": "t_prep",
+          "to": "o_admin",
+          "rel": "uses"
+        },
+        {
+          "from": "t_write",
+          "to": "o_paper",
+          "rel": "uses"
+        },
+        {
+          "from": "t_read",
+          "to": "o_paper",
+          "rel": "uses"
+        },
+        {
+          "from": "t_notice",
+          "to": "o_device",
+          "rel": "uses"
+        },
+        {
+          "from": "t_enter",
+          "to": "i_slots",
+          "rel": "writes"
+        },
+        {
+          "from": "t_treat",
+          "to": "t_write",
+          "rel": "next"
+        },
+        {
+          "from": "p_dup",
+          "to": "t_close",
+          "rel": "hurts"
+        },
+        {
+          "from": "p_manual",
+          "to": "t_enter",
+          "rel": "hurts"
+        },
+        {
+          "from": "p_prep",
+          "to": "t_prep",
+          "rel": "hurts"
+        },
+        {
+          "from": "p_one",
+          "to": "t_este",
+          "rel": "hurts"
+        },
+        {
+          "from": "p_notime",
+          "to": "t_write",
+          "rel": "hurts"
+        },
+        {
+          "from": "p_place",
+          "to": "t_write",
+          "rel": "hurts"
+        },
+        {
+          "from": "p_files",
+          "to": "t_read",
+          "rel": "hurts"
+        },
+        {
+          "from": "g_set",
+          "to": "t_close",
+          "rel": "starts"
+        },
+        {
+          "from": "g_visit",
+          "to": "t_read",
+          "rel": "starts"
+        }
+      ]
+    }
+  ],
+  "toBe": [
+    {
+      "flows": [
+        {
+          "name": "予約サイトでやること",
+          "reason": "電話・LINE の予約を入れたら、予約サイトで閉じる枠と空ける枠を一覧にし、人が閉じてから確認を押す",
+          "definition": {
+            "nodes": [
+              {
+                "id": "form",
+                "type": "trigger",
+                "label": "予約の入力",
+                "config": {
+                  "mode": "form",
+                  "fields": [
+                    {
+                      "key": "date",
+                      "label": "日時",
+                      "type": "text",
+                      "required": true,
+                      "maxLength": 40
+                    },
+                    {
+                      "key": "menu",
+                      "label": "メニュー",
+                      "type": "select",
+                      "required": true,
+                      "options": [
+                        {
+                          "value": "yomogi",
+                          "label": "よもぎ"
+                        },
+                        {
+                          "value": "este",
+                          "label": "エステ"
+                        },
+                        {
+                          "value": "set",
+                          "label": "セット"
+                        }
+                      ]
+                    },
+                    {
+                      "key": "route",
+                      "label": "経路",
+                      "type": "select",
+                      "options": [
+                        {
+                          "value": "line",
+                          "label": "LINE"
+                        },
+                        {
+                          "value": "phone",
+                          "label": "電話"
+                        },
+                        {
+                          "value": "store",
+                          "label": "店頭"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "todo",
+                "type": "ai",
+                "label": "やること",
+                "config": {
+                  "op": "generate",
+                  "instruction": "予約の内容から、予約サイトの管理画面で人が閉じる枠・空ける枠を箇条書きにする。セットならもう片方の部屋も、よもぎなら温めの前の枠も入れる。自動操作はしない",
+                  "input": "日時: {{form.date}}\nメニュー: {{form.menu}}\n経路: {{form.route}}"
+                }
+              },
+              {
+                "id": "check",
+                "type": "approval",
+                "label": "閉じたか確認",
+                "config": {
+                  "message": "予約サイトで閉じましたか",
+                  "preview": "{{todo.text}}"
+                }
+              },
+              {
+                "id": "result",
+                "type": "output",
+                "label": "やること表",
+                "config": {
+                  "kind": "page",
+                  "values": {
+                    "todo": "{{todo.text}}",
+                    "date": "{{form.date}}"
+                  }
+                }
+              }
+            ],
+            "edges": [
+              {
+                "from": "form",
+                "to": "todo"
+              },
+              {
+                "from": "todo",
+                "to": "check"
+              },
+              {
+                "from": "check",
+                "to": "result"
+              }
+            ]
+          },
+          "trace": [
+            {
+              "nodeId": "form",
+              "asIs": [
+                "t_enter"
+              ],
+              "pains": []
+            },
+            {
+              "nodeId": "todo",
+              "asIs": [
+                "t_close",
+                "t_prep"
+              ],
+              "pains": [
+                "p_dup",
+                "p_prep"
+              ]
+            },
+            {
+              "nodeId": "check",
+              "asIs": [
+                "t_close"
+              ],
+              "pains": [],
+              "humanPoint": "人が予約サイトで閉じてから押す"
+            }
+          ]
+        },
+        {
+          "name": "カルテの読み取り",
+          "reason": "施術のあと短く書いた文から、水の量・温度・様子を取り出し、人が確かめてから残す",
+          "definition": {
+            "nodes": [
+              {
+                "id": "form",
+                "type": "trigger",
+                "label": "メモ",
+                "config": {
+                  "mode": "form",
+                  "fields": [
+                    {
+                      "key": "memo",
+                      "label": "メモ",
+                      "type": "textarea",
+                      "required": true,
+                      "maxLength": 1000
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "read",
+                "type": "ai",
+                "label": "読み取り",
+                "config": {
+                  "op": "extract",
+                  "instruction": "施術のメモから水の量・温度・様子を取り出す。書いていないものは空にする",
+                  "input": "{{form.memo}}",
+                  "fields": [
+                    {
+                      "key": "water",
+                      "label": "水の量",
+                      "type": "text"
+                    },
+                    {
+                      "key": "temp",
+                      "label": "温度",
+                      "type": "text"
+                    },
+                    {
+                      "key": "note",
+                      "label": "様子",
+                      "type": "text"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "check",
+                "type": "approval",
+                "label": "人が確認",
+                "config": {
+                  "message": "読み取り結果で残しますか",
+                  "preview": "水: {{read.water}} / 温度: {{read.temp}} / 様子: {{read.note}}"
+                }
+              },
+              {
+                "id": "save",
+                "type": "output",
+                "label": "カルテ",
+                "config": {
+                  "kind": "page",
+                  "values": {
+                    "water": "{{read.water}}",
+                    "temp": "{{read.temp}}",
+                    "note": "{{read.note}}"
+                  }
+                }
+              }
+            ],
+            "edges": [
+              {
+                "from": "form",
+                "to": "read"
+              },
+              {
+                "from": "read",
+                "to": "check"
+              },
+              {
+                "from": "check",
+                "to": "save"
+              }
+            ]
+          },
+          "trace": [
+            {
+              "nodeId": "read",
+              "asIs": [
+                "t_write"
+              ],
+              "pains": [
+                "p_notime",
+                "p_place"
+              ]
+            },
+            {
+              "nodeId": "check",
+              "asIs": [],
+              "pains": [],
+              "humanPoint": "読み取り結果を人が見てから残す"
+            }
+          ]
+        }
+      ],
+      "gaps": [
+        {
+          "asIs": [
+            "t_close",
+            "p_dup"
+          ],
+          "kind": "needs_system",
+          "reason": "部屋の二重予約を 5 分枠で防ぐには専用の予約台帳が要る。フローでは表せない"
+        },
+        {
+          "asIs": [
+            "t_prep",
+            "p_prep"
+          ],
+          "kind": "needs_system",
+          "reason": "温めの準備時間を予約の占有に自動で含めるのは台帳の仕組みが要る"
+        },
+        {
+          "asIs": [
+            "t_este",
+            "p_one"
+          ],
+          "kind": "needs_system",
+          "reason": "エステの担当を出勤から自動で割り当てるのは専用の仕組みが要る"
+        },
+        {
+          "asIs": [
+            "t_enter",
+            "p_manual"
+          ],
+          "kind": "needs_part",
+          "reason": "予約サイトに API が無く、転記を自動にする部品がカタログに無い"
+        },
+        {
+          "asIs": [
+            "t_write",
+            "p_files"
+          ],
+          "kind": "needs_part",
+          "reason": "カルテの写真を読む部品（画像の読み取り）がカタログに無い。今は文字で入れる"
+        },
+        {
+          "asIs": [
+            "t_book_site"
+          ],
+          "kind": "needs_system",
+          "reason": "予約したあと自分のカレンダーに入る予約ページは業務ページのブロックでは作れない"
+        },
+        {
+          "asIs": [
+            "t_notice"
+          ],
+          "kind": "needs_system",
+          "reason": "お知らせの画像をスマホから差し替える広告枠は専用の画面が要る"
+        },
+        {
+          "asIs": [
+            "t_close"
+          ],
+          "kind": "keep_human",
+          "reason": "予約サイトの枠を閉じる操作は規約があるので自動操作にせず人が行う"
+        },
+        {
+          "asIs": [
+            "t_treat"
+          ],
+          "kind": "keep_human",
+          "reason": "施術は人の仕事"
+        }
+      ]
+    }
+  ]
+}

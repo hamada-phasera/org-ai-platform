@@ -135,6 +135,8 @@ model Organization {
   canvas               Canvas?
   flows                Flow[]
   flowRuns             FlowRun[]
+  /// 動的ワークフローの聞き取り（docs/design/dynamic-workflow.md §3.3）
+  flowDesignSessions   FlowDesignSession[]
   createdAt            DateTime             @default(now())
 }
 
@@ -839,6 +841,39 @@ model FlowVersion {
 /// ⚠️ flowId は Flow への FK にしない。フローを消して作り直しても当月の件数を残す（上限のすり抜け防止。K25）。
 /// ⚠️ taskId も FK にしない（対の Task が消えても実行の記録は残す）。組織の削除では消える。
 /// ⚠️ input / steps / output には顧客の値が入る。ログには出さない。保持期間はプランで切る（§7.6）。
+/// 動的ワークフローの聞き取り 1 回分（docs/design/dynamic-workflow.md §3.3〜§3.5）。
+/// ⚠️ 聞き取りの元の文章は保存しない。残すのは伏せ字済みの文章（mask-person を通したもの）だけ。
+/// 案（proposal）は下書きで、採用で初めて Flow ができる（必ず無効＝ enabled=false で作る）。
+model FlowDesignSession {
+  id             String       @id @default(cuid())
+  orgId          String
+  org            Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  /// 'INTAKE' | 'ASIS_DRAFT' | 'ASIS_CONFIRMED' | 'PROPOSED' | 'ADOPTED'
+  status         String       @default("INTAKE")
+  /// ViewProfile（役割・端末・頻度）
+  profile        Json
+  /// 伏せ字済みの文章（4,000 字まで）
+  maskedText     String
+  /// 伏せた件数（種類ごと。中身は持たない）
+  maskStats      Json
+  /// As-Is 業務グラフ（WorkGraph）
+  asIsGraph      Json?
+  /// To-Be の案（FlowProposal）と画面の並び
+  proposal       Json?
+  /// 採用で作ったフローの id の配列。FK にしない（フローを消しても設計の記録は残す）
+  adoptedFlowIds Json         @default("[]")
+  /// 使った LLM の口（fixture / claude-cli / ai-engine）と版
+  llm            String?
+  promptVersion  String?
+  catalogVersion String?
+  /// User.id
+  createdBy      String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([orgId, updatedAt])
+}
+
 model FlowRun {
   id          String       @id @default(cuid())
   orgId       String

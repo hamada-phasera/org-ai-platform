@@ -1,0 +1,88 @@
+{
+  "id": "salon",
+  "version": 1,
+  "note": "題材のサロン（よもぎ蒸しとエステの小さな店）のゴールド。docs/design/dynamic-workflow.md §5.4・§5.5。出どころの列は設計資料の節（phase1 / feedback の表の番号 / plan-final / changes-r2 / external-intake）。match は自動の対応づけの候補（どれか 1 組の語をすべて含めば当たり）。最終の対応づけは人が確かめる（§5.7）",
+  "input": "input/salon.txt",
+  "profile": { "workRole": "オーナー", "orgRole": "OWNER", "device": "phone", "frequency": "daily" },
+  "tasks": [
+    { "id": "S1", "text": "お客さまが予約サイトで予約する", "source": "phase1 §1-4 UC2", "match": [["予約サイトで予約"], ["お客", "予約サイト"]] },
+    { "id": "S2", "text": "LINE・電話・店頭の予約をスタッフが受けて入力する", "source": "phase1 UC1", "match": [["LINE", "入"], ["電話", "入"], ["手で入"], ["転記"], ["店頭", "受け"]] },
+    { "id": "S3", "text": "セット予約で、もう片方の部屋を手で閉じる", "source": "phase1 §1-1", "match": [["部屋", "閉じ"], ["片方"], ["セット", "閉じ"]] },
+    { "id": "S4", "text": "温め 15 分の枠を手で空ける", "source": "phase1 §1-1", "match": [["温め"], ["前の枠"], ["準備", "枠"]] },
+    { "id": "S5", "text": "エステ担当の出勤を見て受ける", "source": "phase1 §1-1", "match": [["出勤"], ["エステ", "担当"], ["エステ", "受け"]] },
+    { "id": "S6", "text": "シフト・休みを決める", "source": "phase1 UC4", "match": [["シフト"], ["休み"]] },
+    { "id": "S7", "text": "施術のあと紙のカルテに手書きする", "source": "feedback #7", "match": [["カルテ", "書"], ["手書き"]] },
+    { "id": "S8", "text": "来店前に紙のカルテを探して読む", "source": "feedback #7・#10", "match": [["カルテ", "探"], ["カルテ", "読"], ["紙", "探"]] },
+    { "id": "S9", "text": "口コミ・写真・クーポンを見せる（予約サイト上）", "source": "feedback #1・#2", "match": [["口コミ"], ["クーポン", "見"], ["写真", "見"]] },
+    { "id": "S10", "text": "お知らせ・広告を出す", "source": "feedback #14", "match": [["お知らせ"], ["広告"], ["画像", "差し替"]] }
+  ],
+  "pains": [
+    { "id": "P1", "text": "閉じ忘れで重複（年 3 回ほど）", "task": "S3", "source": "phase1 §1-1", "match": [["閉じ忘れ"], ["重な"], ["重複"], ["二重"]] },
+    { "id": "P2", "text": "準備の枠を手で空ける", "task": "S4", "source": "phase1 §1-1", "match": [["手で空け"], ["温め", "手"], ["準備", "手"]] },
+    { "id": "P3", "text": "エステができるのは 1 人", "task": "S5", "source": "phase1 §1-1", "match": [["1 人"], ["1人"], ["一人"], ["ひとり"]] },
+    { "id": "P4", "text": "予約サイトに API が無く転記が手作業", "task": "S2", "source": "phase1 §1-1", "match": [["転記"], ["手で入"], ["手入力"], ["API"]] },
+    { "id": "P5", "text": "施術後に書く・打つ時間がない、紙が増える", "task": "S7", "source": "feedback #7", "match": [["時間がない"], ["打ち込む時間"], ["紙が増"], ["冊"]] },
+    { "id": "P6", "text": "カルテの書く場所が人で違う", "task": "S7", "source": "feedback #9", "match": [["人によって"], ["書く場所"], ["人で違"], ["ばらばら"]] },
+    { "id": "P7", "text": "自前の予約画面に店情報・クーポン・口コミが無いと乗り換える理由が無い", "task": "S9", "source": "feedback #1・#2", "match": [["口コミ"], ["乗り換"], ["クーポン"]] },
+    { "id": "P8", "text": "予約が自分のカレンダーに残らないと困る", "task": "S1", "source": "feedback #3", "match": [["カレンダー"]] },
+    { "id": "P9", "text": "15 分きざみ・固定の準備時間が実際に合わない", "task": "S4", "source": "feedback #4・#5", "match": [["きざみ"], ["刻み"], ["合わない"]] },
+    { "id": "P10", "text": "広告をすぐ差し替えられない", "task": "S10", "source": "feedback #14", "match": [["差し替"], ["広告"]] }
+  ],
+  "requirements": [
+    { "id": "T1", "text": "全経路の予約を 1 つの台帳に載せる", "kind": "X", "pains": ["P4"], "priority": "must", "source": "phase1 UC1・UC2", "match": [["台帳"], ["一元"], ["全経路"]] },
+    { "id": "T2", "text": "二重予約を枠ごとに 1 回の書き込みで防ぐ（5 分枠）", "kind": "X", "pains": ["P1"], "priority": "must", "source": "phase1 I1〜I3、changes-r2 #4", "match": [["二重"], ["重複"], ["重な"]] },
+    { "id": "T3", "text": "準備・片付けを占有に自動で含め、分数を設定で変える", "kind": "X", "pains": ["P2", "P9"], "priority": "should", "source": "phase1 I4、plan-final #5", "match": [["準備"], ["片付"], ["温め"]] },
+    { "id": "T4", "text": "技能とシフトから担当を自動で割り当てる", "kind": "X", "pains": ["P3"], "priority": "must", "source": "phase1 I6", "match": [["担当", "割"], ["シフト"], ["技能"], ["出勤"]] },
+    { "id": "T5", "text": "台帳の変化から「予約サイトでやること」を出し、人がチェックする", "kind": "F", "pains": ["P1"], "priority": "must", "source": "phase1 UC3、I15", "match": [["やること"], ["予約サイト", "閉じ"], ["予約サイト", "チェック"]] },
+    { "id": "T6", "text": "予約サイトの予約の転記を軽くする（のちにお知らせメールから）", "kind": "F", "pains": ["P4"], "priority": "should", "source": "phase1 UC2、external-intake §2", "match": [["転記"], ["お知らせメール"]] },
+    { "id": "T7", "text": "朝の確認（今日の予約・やること）", "kind": "F", "pains": ["P1"], "priority": "should", "source": "phase1 UC5", "match": [["朝"], ["今日の予約"]] },
+    { "id": "T8", "text": "お客さまの予約を段階式に（お店→メニュー→日時→担当→確認→完了）", "kind": "U", "pains": ["P7"], "priority": "must", "source": "plan-final #1", "match": [["段階"], ["予約画面"], ["予約ページ"]] },
+    { "id": "T9", "text": "完了画面でカレンダー追加・.ics・地図", "kind": "U", "pains": ["P8"], "priority": "must", "source": "plan-final #3", "match": [["カレンダー"], [".ics"], ["地図"]] },
+    { "id": "T10", "text": "店側の予約を日・週・月で見る", "kind": "U", "pains": [], "priority": "must", "source": "plan-final #6", "match": [["日・週・月"], ["週", "月", "見"]] },
+    { "id": "T11", "text": "指で押す所は 44px 以上・ホバー前提にしない", "kind": "U", "pains": [], "priority": "must", "source": "plan-final #12", "match": [["44"], ["指で"], ["タッチ"], ["ホバー"]] },
+    { "id": "T12", "text": "広告枠と、スマホ優先の広告管理", "kind": "U", "pains": ["P10"], "priority": "must", "source": "plan-final #14", "match": [["広告"]] },
+    { "id": "T13", "text": "5 分きざみ", "kind": "X", "pains": ["P9"], "priority": "should", "source": "plan-final #4、changes-r2 #4", "match": [["5 分"], ["5分"], ["きざみ"], ["刻み"]] },
+    { "id": "T14", "text": "口コミ・写真を店ページに", "kind": "U", "pains": ["P7"], "priority": "should", "source": "plan-final #2、changes-r2 #2", "match": [["口コミ"]] },
+    { "id": "T15", "text": "紙のカルテを写真で取り込み、読み取り結果を人が確認して保存", "kind": "F", "pains": ["P5"], "priority": "should", "source": "plan-final #7・#8", "match": [["カルテ", "写真"], ["カルテ", "読み取"], ["カルテ", "取り込"]] },
+    { "id": "T16", "text": "タグ付きのメニュー・クーポン一覧", "kind": "U", "pains": ["P7"], "priority": "should", "source": "changes-r2 #3", "match": [["タグ"]] },
+    { "id": "T17", "text": "既存ホームページへの埋め込みとクーポンの一元化", "kind": "X", "pains": ["P7"], "priority": "should", "source": "changes-r2 #5", "match": [["埋め込"], ["ホームページ"], ["クーポン", "一元"]] },
+    { "id": "T18", "text": "LINE ログインでの自動入力・連携・お知らせ", "kind": "F", "pains": ["P8"], "priority": "should", "source": "changes-r2 #7", "match": [["LINE", "ログイン"], ["LINE", "お知らせ"], ["前日"]] },
+    { "id": "T19", "text": "「困った」報告とエラーの自動記録（個人情報を入れない）", "kind": "F", "pains": [], "priority": "should", "source": "phase1 UC7、I17", "match": [["困った"], ["エラー"]] }
+  ],
+  "notDo": [
+    { "id": "N1", "text": "決済はやらない", "pains": [], "source": "plan-final #15", "match": [["決済"]] },
+    { "id": "N2", "text": "カルテの項目の固定はやらない（項目を聞いてから）", "pains": ["P6"], "source": "plan-final #9", "match": [["項目", "固定"], ["項目を聞"]] },
+    { "id": "N3", "text": "予約サイトへの自動操作はやらない（規約。人が閉じる）", "pains": [], "source": "external-intake §2", "match": [["自動操作"], ["規約"]] },
+    { "id": "N4", "text": "ペアの予約はやらない", "pains": [], "source": "changes-r2 削った物", "match": [["ペア"], ["2 人で"], ["二人で"]] }
+  ],
+  "views": [
+    {
+      "name": "オーナー・スマホ（毎日・入力）",
+      "profile": { "workRole": "オーナー", "orgRole": "OWNER", "device": "phone", "frequency": "daily", "purpose": "input" },
+      "priority": ["heading", "form", "buttons", "list", "kpi", "text"],
+      "hidden": ["table"]
+    },
+    {
+      "name": "スタッフ・タブレット（毎日）",
+      "profile": { "workRole": "スタッフ", "orgRole": "MEMBER", "device": "tablet", "frequency": "daily" },
+      "priority": ["heading", "kpi", "table", "form", "buttons", "text"],
+      "hidden": ["list"]
+    },
+    {
+      "name": "オーナー・PC（週）",
+      "profile": { "workRole": "オーナー", "orgRole": "OWNER", "device": "pc", "frequency": "weekly" },
+      "priority": ["heading", "kpi", "table", "form", "buttons", "text"],
+      "hidden": ["list"]
+    }
+  ],
+  "thresholds": {
+    "M1": { "min": 0.8 },
+    "M1b": { "max": 0.2 },
+    "M2": { "min": 0.7, "mustMin": 1.0 },
+    "M3": { "min": 0.8 },
+    "M4": { "min": 0.8 },
+    "M5": { "max": 0.3 },
+    "M6": { "max": 0 },
+    "M7": { "asIsMin": 0.8, "toBeMin": 0.8 }
+  }
+}

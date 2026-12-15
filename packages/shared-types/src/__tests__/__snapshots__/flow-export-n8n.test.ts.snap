@@ -1,0 +1,298 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`exportFlowToN8n > 決まった入力で同じ JSON（乱数・時刻を使わない） 1`] = `
+{
+  "active": false,
+  "connections": {
+    "やること": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "商談",
+            "type": "main",
+          },
+        ],
+      ],
+    },
+    "予約の入力": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "やること",
+            "type": "main",
+          },
+        ],
+      ],
+    },
+    "商談": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "多いか",
+            "type": "main",
+          },
+        ],
+      ],
+    },
+    "多いか": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "確認",
+            "type": "main",
+          },
+        ],
+        [
+          {
+            "index": 0,
+            "node": "結果",
+            "type": "main",
+          },
+        ],
+      ],
+    },
+    "確認": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "メール",
+            "type": "main",
+          },
+          {
+            "index": 0,
+            "node": "LINE",
+            "type": "main",
+          },
+        ],
+      ],
+    },
+  },
+  "meta": {
+    "flowSchema": 1,
+    "generatedBy": "flow-export-n8n",
+  },
+  "name": "予約のやること",
+  "nodes": [
+    {
+      "id": "63c22b51-1fe1-4b90-a4a9-81a7fe80bcfe",
+      "name": "予約の入力",
+      "notes": "きっかけ（form）",
+      "notesInFlow": true,
+      "parameters": {
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "メニュー",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "セット",
+                  },
+                ],
+              },
+              "fieldType": "dropdown",
+              "requiredField": true,
+            },
+          ],
+        },
+        "formTitle": "予約の入力",
+        "options": {},
+      },
+      "position": [
+        240,
+        300,
+      ],
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "webhookId": "1be01fda-c45e-48f7-a5db-d300474c0ca5",
+    },
+    {
+      "id": "540caee3-8b01-45c6-ad5e-9fdd7375db20",
+      "name": "やること",
+      "notes": "AI（スタブ）",
+      "notesInFlow": true,
+      "parameters": {
+        "jsCode": "// AI（generate）のスタブ。FLOW では指示: 一覧にする
+return [{ json: {"text":"[stub] 「やること」の下書き（本物の LLM は呼ばない）"} }];",
+      },
+      "position": [
+        480,
+        300,
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+    },
+    {
+      "id": "11bbaf1a-e723-430d-ac0b-779432a98a17",
+      "name": "商談",
+      "notes": "データ deal の list（スタブ。FLOW の DB には触れない）",
+      "notesInFlow": true,
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8d5580f0-570c-40ab-a6f4-3e2ef484d1c9",
+              "name": "rows",
+              "type": "array",
+              "value": "[]",
+            },
+            {
+              "id": "d832c420-61f4-4ebb-a115-b4ee9d659c81",
+              "name": "count",
+              "type": "number",
+              "value": 0,
+            },
+          ],
+        },
+        "mode": "manual",
+        "options": {},
+      },
+      "position": [
+        720,
+        300,
+      ],
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+    },
+    {
+      "id": "7746b8eb-a4f9-4f08-a727-8f99338c06e6",
+      "name": "多いか",
+      "notes": "分岐（yes は上・no は下）",
+      "notesInFlow": true,
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c4e07a42-a36e-4963-a396-8dfce693a735",
+              "leftValue": "={{ $('商談').item.json.count }}",
+              "operator": {
+                "operation": "gt",
+                "type": "number",
+              },
+              "rightValue": 3,
+            },
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+          },
+        },
+        "options": {},
+      },
+      "position": [
+        960,
+        300,
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+    },
+    {
+      "id": "22b8d505-00a8-4106-ad3e-cd27f5ad5d60",
+      "name": "確認",
+      "notes": "承認: 送りますか（承認 URL を叩くと再開）",
+      "notesInFlow": true,
+      "parameters": {
+        "httpMethod": "POST",
+        "options": {},
+        "resume": "webhook",
+      },
+      "position": [
+        1200,
+        300,
+      ],
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "webhookId": "2a86adbe-18d0-495d-a39f-0e806a401a87",
+    },
+    {
+      "id": "2ce7d3cc-e3da-4a35-a796-7d8e7da50eaf",
+      "name": "メール",
+      "notes": "[stub] 送信したことにする",
+      "notesInFlow": true,
+      "parameters": {
+        "jsCode": "// 部品 email_send のスタブ（外へは送らない）
+return [{ json: {"sent":false,"stub":"[stub] 送信したことにする","part":"email_send"} }];",
+      },
+      "position": [
+        1440,
+        300,
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+    },
+    {
+      "id": "c2498689-a711-456c-ac2d-63876b49f182",
+      "name": "LINE",
+      "notes": "[stub] 送信したことにする",
+      "notesInFlow": true,
+      "parameters": {
+        "jsCode": "// line への送信のスタブ（外へは送らない）
+return [{ json: { sent: false, stub: "[stub] 送信したことにする", channel: "line" } }];",
+      },
+      "position": [
+        1440,
+        480,
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+    },
+    {
+      "id": "38070db8-fc57-488d-a9e7-96d6db83e603",
+      "name": "結果",
+      "notes": "結果ページの値（スタブ）",
+      "notesInFlow": true,
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ee734719-976a-4e80-a8ab-bc5326006022",
+              "name": "todo",
+              "type": "string",
+              "value": "={{ $('やること').item.json.text }}",
+            },
+          ],
+        },
+        "mode": "manual",
+        "options": {},
+      },
+      "position": [
+        1200,
+        480,
+      ],
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+    },
+    {
+      "id": "109e7e49-0fb9-4ef8-ae67-a6635f3a1a0a",
+      "name": "FLOW について",
+      "parameters": {
+        "content": "## 予約のやること
+FLOW の DSL（フロー定義）が正本で、これは書き出した写しです。
+AI・部品・送信・データはスタブで、外へは何も送りません。
+承認の Wait は、承認 URL（$execution.resumeUrl）を叩くと再開します。",
+        "height": 200,
+        "width": 420,
+      },
+      "position": [
+        240,
+        60,
+      ],
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+    },
+  ],
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Tokyo",
+  },
+  "tags": [],
+}
+`;

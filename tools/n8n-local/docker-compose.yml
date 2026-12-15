@@ -1,0 +1,29 @@
+# FLOW の発表用（非商用）のローカル n8n。Work IQ とは無関係（別のコンテナ・別のボリューム・別のポート）。
+# 起動: docker compose -f tools/n8n-local/docker-compose.yml up -d   → http://localhost:5679
+# 止める: docker compose -f tools/n8n-local/docker-compose.yml down（データはボリューム flow-n8n-data に残る）
+# 秘密の値はここに書かない（初回に画面でオーナーのアカウントを作る）。
+name: flow-n8n-local
+
+services:
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: flow-n8n-local
+    restart: unless-stopped
+    ports:
+      # 自分のマシンからだけ開ける（127.0.0.1）
+      - "127.0.0.1:5679:5678"
+    environment:
+      GENERIC_TIMEZONE: Asia/Tokyo
+      TZ: Asia/Tokyo
+      N8N_PORT: "5678"
+      WEBHOOK_URL: http://localhost:5679/
+      # http のまま手元で使うため（外に公開しない前提）
+      N8N_SECURE_COOKIE: "false"
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+    volumes:
+      - flow-n8n-data:/home/node/.n8n
+
+volumes:
+  flow-n8n-data:
+    name: flow-n8n-data

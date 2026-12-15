@@ -39,6 +39,7 @@ import { stripeWebhookRoutes } from './routes/billing-webhook';
 import { pageRoutes } from './routes/pages';
 import { canvasRoutes } from './routes/canvas';
 import { flowRoutes } from './routes/flows';
+import { flowDesignRoutes } from './routes/flow-design';
 import { n8nPageRoutes } from './routes/n8n-pages';
 import { prisma } from './utils/prisma';
 import { config, ENV_DEFAULTS } from './config/env';
@@ -145,6 +146,8 @@ export async function buildApp(opts: BuildAppOptions = {}): Promise<FastifyInsta
   // ホームキャンバスと業務フロー（docs/design/canvas-home.md §7.1）
   await app.register(canvasRoutes, { prefix: '/api/canvas' });
   await app.register(flowRoutes, { prefix: '/api/flows' });
+  // 業務の設計（動的ワークフロー。docs/design/dynamic-workflow.md §4）
+  await app.register(flowDesignRoutes, { prefix: '/api/flow-design' });
 
   return app;
 }

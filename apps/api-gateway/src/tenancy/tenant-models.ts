@@ -34,6 +34,8 @@ export const TENANT_MODELS = [
   'Canvas',
   'Flow',
   'FlowRun',
+  // 動的ワークフローの聞き取り（docs/design/dynamic-workflow.md §4）
+  'FlowDesignSession',
 ] as const;
 
 /**

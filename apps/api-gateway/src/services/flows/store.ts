@@ -297,22 +297,44 @@ export async function createFlowFromTemplate(
   }
 }
 
+/** 位置が無い定義の既定の位置（定義の並びに縦 1 本。140px おき＝テンプレートと同じ） */
+export function verticalFlowLayout(definition: FlowDefinition): FlowLayout {
+  return Object.fromEntries(definition.nodes.map((n, i) => [n.id, { x: 0, y: i * 140 }]));
+}
+
 /** 手作りのフローの slug（指定が無いとき）。英小文字・数字・ハイフン */
 function generatedSlug(): string {
   return `f-${Date.now().toString(36)}-${randomBytes(3).toString('hex')}`;
 }
 
-/** 空のフロー（きっかけ → 出力）を作る（POST /api/flows） */
+/**
+ * 空のフロー（きっかけ → 出力）を作る（POST /api/flows）。
+ * `initial` を渡すと、その定義で作る（動的ワークフローの採用。呼び出し側で flowDefinitionSchema・checkProposal に通したもの）。
+ * `enabled: false` なら止まった状態で作る（定期のきっかけも発火しない。採用した案は必ずこれ＝設計書 dynamic-workflow §3.5）。
+ */
 export async function createEmptyFlow(
   db: TenantDb,
-  args: { name: string; icon?: PageIcon; slug?: string; minRole?: UserRole; plan: string; actorId: string | null },
+  args: {
+    name: string;
+    icon?: PageIcon;
+    slug?: string;
+    minRole?: UserRole;
+    plan: string;
+    actorId: string | null;
+    initial?: { definition: FlowDefinition; layout?: FlowLayout };
+    enabled?: boolean;
+    /** 監査の meta に足す出どころ（'flow-design' など） */
+    origin?: string;
+  },
 ): Promise<FlowRow> {
   const slug = args.slug ?? generatedSlug();
   if (FLOW_TEMPLATE_SLUGS.includes(slug)) {
     throw new FlowServiceError(400, 'VALIDATION_ERROR', `slug「${slug}」はテンプレート用です。別の slug にしてください。`);
   }
   if (!(await canCreateFlow(db, args.plan))) throw new FlowServiceError(403, 'FLOW_LIMIT_REACHED', LIMIT_MESSAGE);
-  const { definition, layout } = emptyFlowDefinition();
+  const empty = emptyFlowDefinition();
+  const definition = args.initial?.definition ?? empty.definition;
+  const layout = args.initial ? pickFlowLayout(args.initial.layout ?? verticalFlowLayout(definition), definition) : empty.layout;
   try {
     const flow = await db.$transaction(async (tx) => {
       const row = (await tx.flow.create({
@@ -322,6 +344,7 @@ export async function createEmptyFlow(
           name: args.name,
           icon: args.icon ?? DEFAULT_PAGE_ICON,
           minRole: args.minRole ?? 'MEMBER',
+          ...(args.enabled === false ? { enabled: false } : {}),
           version: 1,
           schemaVersion: FLOW_SCHEMA_VERSION,
           definition: json(definition),
@@ -341,7 +364,7 @@ export async function createEmptyFlow(
       actorId: args.actorId,
       targetType: 'flow',
       targetId: flow.id,
-      meta: { flowId: flow.id, slug, version: 1 },
+      meta: { flowId: flow.id, slug, version: 1, ...(args.origin ? { origin: args.origin } : {}) },
     });
     return flow;
   } catch (e) {

@@ -1,0 +1,914 @@
+{
+  "note": "claude で 2026-12-15 に一度走らせた LLM の返事（そのまま保存）",
+  "asIs": [
+    {
+      "nodes": [
+        {
+          "id": "r_staff",
+          "kind": "role",
+          "label": "スタッフ",
+          "orgRole": "MEMBER",
+          "evidence": "LINE や電話の分はスタッフが管理画面に手で入れる"
+        },
+        {
+          "id": "r_owner",
+          "kind": "role",
+          "label": "オーナー",
+          "orgRole": "OWNER",
+          "evidence": "お知らせの画像はオーナーがスマホから差し替えたい"
+        },
+        {
+          "id": "r_customer",
+          "kind": "role",
+          "label": "お客さま",
+          "evidence": "お客さまは予約サイトだと自分のカレンダーに予定が入るので便利だと言う"
+        },
+        {
+          "id": "t_choose",
+          "kind": "task",
+          "label": "口コミなどを見て来店を決める",
+          "frequency": "per_event",
+          "evidence": "口コミと写真とクーポンを見て来る人が多い"
+        },
+        {
+          "id": "t_reserve",
+          "kind": "task",
+          "label": "予約を入れる",
+          "frequency": "per_event",
+          "evidence": "予約は予約サイトと、公式 LINE のトーク、電話、店頭で来る"
+        },
+        {
+          "id": "t_input",
+          "kind": "task",
+          "label": "LINE・電話分を管理画面に入れる",
+          "frequency": "per_event",
+          "evidence": "LINE や電話の分はスタッフが管理画面に手で入れる"
+        },
+        {
+          "id": "t_close_room",
+          "kind": "task",
+          "label": "もう片方の部屋を閉じる",
+          "frequency": "per_event",
+          "evidence": "もう片方の部屋を管理画面で手で閉じる"
+        },
+        {
+          "id": "t_open_slot",
+          "kind": "task",
+          "label": "よもぎの前の枠を空ける",
+          "frequency": "per_event",
+          "evidence": "よもぎは温めに 15 分かかるので、その前の枠を手で空けている"
+        },
+        {
+          "id": "t_check_shift",
+          "kind": "task",
+          "label": "出勤を見てエステを受ける",
+          "frequency": "per_event",
+          "evidence": "その人の出勤を見て受ける"
+        },
+        {
+          "id": "t_find_karte",
+          "kind": "task",
+          "label": "来店前に紙のカルテを探す",
+          "frequency": "per_event",
+          "evidence": "来店前に紙を探して読む"
+        },
+        {
+          "id": "t_read_karte",
+          "kind": "task",
+          "label": "来店前にカルテを読む",
+          "frequency": "per_event",
+          "evidence": "来店前に紙を探して読む"
+        },
+        {
+          "id": "t_treat",
+          "kind": "task",
+          "label": "施術する",
+          "frequency": "per_event",
+          "evidence": "施術のあと"
+        },
+        {
+          "id": "t_write_karte",
+          "kind": "task",
+          "label": "紙のカルテに手で書く",
+          "frequency": "per_event",
+          "evidence": "水の量や温度、様子を紙のカルテに手で書く"
+        },
+        {
+          "id": "t_replace_image",
+          "kind": "task",
+          "label": "お知らせの画像を差し替える",
+          "evidence": "お知らせの画像はオーナーがスマホから差し替えたい"
+        },
+        {
+          "id": "o_site",
+          "kind": "tool",
+          "label": "予約サイト",
+          "evidence": "予約は予約サイトと"
+        },
+        {
+          "id": "o_line",
+          "kind": "tool",
+          "label": "公式LINEのトーク",
+          "evidence": "公式 LINE のトーク"
+        },
+        {
+          "id": "o_tel",
+          "kind": "tool",
+          "label": "電話",
+          "evidence": "公式 LINE のトーク、電話、店頭で来る"
+        },
+        {
+          "id": "o_admin",
+          "kind": "tool",
+          "label": "予約サイトの管理画面",
+          "evidence": "予約サイトの管理画面が空きの正"
+        },
+        {
+          "id": "o_ipad",
+          "kind": "tool",
+          "label": "iPad",
+          "evidence": "店では iPad とスマホを指で使う"
+        },
+        {
+          "id": "o_smartphone",
+          "kind": "tool",
+          "label": "スマホ",
+          "evidence": "店では iPad とスマホを指で使う"
+        },
+        {
+          "id": "o_file",
+          "kind": "tool",
+          "label": "カルテのファイル",
+          "evidence": "ファイルは 30 冊ほど"
+        },
+        {
+          "id": "i_vacancy",
+          "kind": "info",
+          "label": "空き状況",
+          "evidence": "予約サイトの管理画面が空きの正"
+        },
+        {
+          "id": "i_shift",
+          "kind": "info",
+          "label": "エステ担当の出勤",
+          "evidence": "その人の出勤を見て受ける"
+        },
+        {
+          "id": "i_karte",
+          "kind": "info",
+          "label": "紙のカルテ",
+          "evidence": "水の量や温度、様子を紙のカルテに手で書く"
+        },
+        {
+          "id": "i_reviews",
+          "kind": "info",
+          "label": "口コミ・写真・クーポン",
+          "evidence": "口コミと写真とクーポンを見て来る人が多い"
+        },
+        {
+          "id": "i_notice",
+          "kind": "info",
+          "label": "お知らせの画像",
+          "evidence": "お知らせの画像"
+        },
+        {
+          "id": "p_manual_input",
+          "kind": "pain",
+          "label": "管理画面への手入力",
+          "severity": "medium",
+          "evidence": "LINE や電話の分はスタッフが管理画面に手で入れる"
+        },
+        {
+          "id": "p_forget_close",
+          "kind": "pain",
+          "label": "閉じ忘れで予約が重なる",
+          "severity": "high",
+          "evidence": "閉じ忘れて年に数回重なる"
+        },
+        {
+          "id": "p_manual_slot",
+          "kind": "pain",
+          "label": "前の枠を手で空ける手間",
+          "severity": "low",
+          "evidence": "その前の枠を手で空けている"
+        },
+        {
+          "id": "p_handwrite",
+          "kind": "pain",
+          "label": "カルテが紙で手書き",
+          "severity": "medium",
+          "evidence": "紙のカルテに手で書く"
+        },
+        {
+          "id": "p_search",
+          "kind": "pain",
+          "label": "30冊から紙を探す",
+          "severity": "medium",
+          "evidence": "ファイルは 30 冊ほどで、来店前に紙を探して読む"
+        },
+        {
+          "id": "p_place",
+          "kind": "pain",
+          "label": "書く場所が人で違う",
+          "severity": "medium",
+          "evidence": "書く場所は人によって違う"
+        },
+        {
+          "id": "p_no_time",
+          "kind": "pain",
+          "label": "打ち込む時間がない",
+          "severity": "medium",
+          "evidence": "終わったあとに打ち込む時間はない"
+        },
+        {
+          "id": "p_image",
+          "kind": "pain",
+          "label": "画像をスマホから差し替えたい",
+          "severity": "low",
+          "evidence": "お知らせの画像はオーナーがスマホから差し替えたい"
+        },
+        {
+          "id": "p_calendar",
+          "kind": "pain",
+          "label": "サイト予約は予定が入り便利",
+          "severity": "low",
+          "evidence": "予約サイトだと自分のカレンダーに予定が入るので便利だと言う"
+        },
+        {
+          "id": "g_line_tel",
+          "kind": "trigger",
+          "label": "LINEや電話で予約が来る",
+          "evidence": "LINE や電話の分"
+        },
+        {
+          "id": "g_set",
+          "kind": "trigger",
+          "label": "セットの予約が入る",
+          "evidence": "よもぎとエステのセットの予約が入ると"
+        },
+        {
+          "id": "g_before_visit",
+          "kind": "trigger",
+          "label": "来店前",
+          "evidence": "来店前に"
+        },
+        {
+          "id": "g_after_treat",
+          "kind": "trigger",
+          "label": "施術のあと",
+          "evidence": "施術のあと"
+        }
+      ],
+      "edges": [
+        {
+          "from": "r_customer",
+          "to": "t_choose",
+          "rel": "performs"
+        },
+        {
+          "from": "r_customer",
+          "to": "t_reserve",
+          "rel": "performs"
+        },
+        {
+          "from": "r_staff",
+          "to": "t_input",
+          "rel": "performs"
+        },
+        {
+          "from": "r_staff",
+          "to": "t_close_room",
+          "rel": "performs"
+        },
+        {
+          "from": "r_staff",
+          "to": "t_open_slot",
+          "rel": "performs"
+        },
+        {
+          "from": "r_staff",
+          "to": "t_check_shift",
+          "rel": "performs"
+        },
+        {
+          "from": "r_staff",
+          "to": "t_find_karte",
+          "rel": "performs"
+        },
+        {
+          "from": "r_staff",
+          "to": "t_read_karte",
+          "rel": "performs"
+        },
+        {
+          "from": "r_staff",
+          "to": "t_treat",
+          "rel": "performs"
+        },
+        {
+          "from": "r_staff",
+          "to": "t_write_karte",
+          "rel": "performs"
+        },
+        {
+          "from": "r_owner",
+          "to": "t_replace_image",
+          "rel": "performs"
+        },
+        {
+          "from": "t_choose",
+          "to": "i_reviews",
+          "rel": "reads"
+        },
+        {
+          "from": "t_reserve",
+          "to": "o_site",
+          "rel": "uses"
+        },
+        {
+          "from": "t_reserve",
+          "to": "o_line",
+          "rel": "uses"
+        },
+        {
+          "from": "t_reserve",
+          "to": "o_tel",
+          "rel": "uses"
+        },
+        {
+          "from": "t_input",
+          "to": "o_admin",
+          "rel": "uses"
+        },
+        {
+          "from": "t_input",
+          "to": "o_ipad",
+          "rel": "uses"
+        },
+        {
+          "from": "t_input",
+          "to": "o_smartphone",
+          "rel": "uses"
+        },
+        {
+          "from": "t_input",
+          "to": "i_vacancy",
+          "rel": "writes"
+        },
+        {
+          "from": "t_close_room",
+          "to": "o_admin",
+          "rel": "uses"
+        },
+        {
+          "from": "t_close_room",
+          "to": "i_vacancy",
+          "rel": "writes"
+        },
+        {
+          "from": "t_open_slot",
+          "to": "o_admin",
+          "rel": "uses"
+        },
+        {
+          "from": "t_open_slot",
+          "to": "i_vacancy",
+          "rel": "writes"
+        },
+        {
+          "from": "t_check_shift",
+          "to": "i_shift",
+          "rel": "reads"
+        },
+        {
+          "from": "t_find_karte",
+          "to": "o_file",
+          "rel": "uses"
+        },
+        {
+          "from": "t_read_karte",
+          "to": "i_karte",
+          "rel": "reads"
+        },
+        {
+          "from": "t_write_karte",
+          "to": "i_karte",
+          "rel": "writes"
+        },
+        {
+          "from": "t_write_karte",
+          "to": "o_file",
+          "rel": "uses"
+        },
+        {
+          "from": "t_replace_image",
+          "to": "o_smartphone",
+          "rel": "uses"
+        },
+        {
+          "from": "t_replace_image",
+          "to": "i_notice",
+          "rel": "writes"
+        },
+        {
+          "from": "t_choose",
+          "to": "t_reserve",
+          "rel": "next"
+        },
+        {
+          "from": "t_reserve",
+          "to": "t_input",
+          "rel": "next"
+        },
+        {
+          "from": "t_find_karte",
+          "to": "t_read_karte",
+          "rel": "next"
+        },
+        {
+          "from": "t_read_karte",
+          "to": "t_treat",
+          "rel": "next"
+        },
+        {
+          "from": "t_treat",
+          "to": "t_write_karte",
+          "rel": "next"
+        },
+        {
+          "from": "p_manual_input",
+          "to": "t_input",
+          "rel": "hurts"
+        },
+        {
+          "from": "p_forget_close",
+          "to": "t_close_room",
+          "rel": "hurts"
+        },
+        {
+          "from": "p_manual_slot",
+          "to": "t_open_slot",
+          "rel": "hurts"
+        },
+        {
+          "from": "p_handwrite",
+          "to": "t_write_karte",
+          "rel": "hurts"
+        },
+        {
+          "from": "p_search",
+          "to": "t_find_karte",
+          "rel": "hurts"
+        },
+        {
+          "from": "p_place",
+          "to": "t_write_karte",
+          "rel": "hurts"
+        },
+        {
+          "from": "p_place",
+          "to": "t_read_karte",
+          "rel": "hurts"
+        },
+        {
+          "from": "p_no_time",
+          "to": "t_write_karte",
+          "rel": "hurts"
+        },
+        {
+          "from": "p_image",
+          "to": "t_replace_image",
+          "rel": "hurts"
+        },
+        {
+          "from": "p_calendar",
+          "to": "t_reserve",
+          "rel": "hurts"
+        },
+        {
+          "from": "g_line_tel",
+          "to": "t_input",
+          "rel": "starts"
+        },
+        {
+          "from": "g_set",
+          "to": "t_close_room",
+          "rel": "starts"
+        },
+        {
+          "from": "g_before_visit",
+          "to": "t_find_karte",
+          "rel": "starts"
+        },
+        {
+          "from": "g_after_treat",
+          "to": "t_write_karte",
+          "rel": "starts"
+        }
+      ]
+    }
+  ],
+  "toBe": [
+    {
+      "flows": [
+        {
+          "name": "セット予約のやること一覧",
+          "reason": "いちばん重い痛みは、セットの予約でもう片方の部屋を閉じ忘れて予約が重なること。予約を受けた時に内容を入れると、管理画面でやること（部屋を閉じる・よもぎの前の枠を空ける・出勤を見る）を一覧で出し、閉じ忘れを減らす。管理画面の操作そのものは人が行う。",
+          "definition": {
+            "nodes": [
+              {
+                "id": "form",
+                "type": "trigger",
+                "label": "予約メモ",
+                "config": {
+                  "mode": "form",
+                  "fields": [
+                    {
+                      "key": "visitDate",
+                      "label": "来店日",
+                      "type": "date",
+                      "required": true
+                    },
+                    {
+                      "key": "visitTime",
+                      "label": "開始時刻",
+                      "type": "text",
+                      "required": true,
+                      "maxLength": 50
+                    },
+                    {
+                      "key": "menu",
+                      "label": "メニュー",
+                      "type": "select",
+                      "required": true,
+                      "options": [
+                        {
+                          "value": "set",
+                          "label": "よもぎとエステのセット"
+                        },
+                        {
+                          "value": "yomogi",
+                          "label": "よもぎのみ"
+                        },
+                        {
+                          "value": "esthe",
+                          "label": "エステのみ"
+                        }
+                      ]
+                    },
+                    {
+                      "key": "channel",
+                      "label": "受付経路",
+                      "type": "select",
+                      "options": [
+                        {
+                          "value": "line",
+                          "label": "公式LINE"
+                        },
+                        {
+                          "value": "tel",
+                          "label": "電話"
+                        },
+                        {
+                          "value": "shop",
+                          "label": "店頭"
+                        },
+                        {
+                          "value": "site",
+                          "label": "予約サイト"
+                        }
+                      ]
+                    },
+                    {
+                      "key": "staffName",
+                      "label": "エステ担当",
+                      "type": "text",
+                      "maxLength": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "todo",
+                "type": "ai",
+                "label": "やること",
+                "config": {
+                  "op": "generate",
+                  "instruction": "あなたはサロンの予約受付の補助です。入力された予約の内容をもとに、スタッフが予約サイトの管理画面で手で行う作業を、短い確認の一覧（チェックリスト）として日本語で書いてください。\n決まり:\n- メニューが set（よもぎとエステのセット）のとき: 「もう片方の部屋を同じ時間で閉じる」を一番上に書く。\n- メニューが set または yomogi のとき: 「よもぎの温めに 15 分かかるので、開始時刻の前の枠を空ける」を書く。\n- メニューが set または esthe のとき: 「エステ担当の出勤を確かめる」を書く。担当名が空なら、担当を決めることも書く。\n- 受付経路が line / tel / shop のとき: 「管理画面に予約を手で入れる」を書く。\n- 時刻の計算はしない。入力された来店日と開始時刻はそのまま書く。\n- 入力に無いことは書かない。各行は 1 つの作業だけにする。",
+                  "input": "来店日: {{form.visitDate}}\n開始時刻: {{form.visitTime}}\nメニュー: {{form.menu}}\n受付経路: {{form.channel}}\nエステ担当: {{form.staffName}}"
+                }
+              },
+              {
+                "id": "page",
+                "type": "output",
+                "label": "一覧",
+                "config": {
+                  "kind": "page",
+                  "values": {
+                    "visitDate": "{{form.visitDate}}",
+                    "visitTime": "{{form.visitTime}}",
+                    "menu": "{{form.menu}}",
+                    "todo": "{{todo.text}}"
+                  }
+                }
+              }
+            ],
+            "edges": [
+              {
+                "from": "form",
+                "to": "todo"
+              },
+              {
+                "from": "todo",
+                "to": "page"
+              }
+            ]
+          },
+          "trace": [
+            {
+              "nodeId": "form",
+              "asIs": [
+                "t_reserve",
+                "t_input"
+              ],
+              "pains": [],
+              "humanPoint": "予約を受けた人が、日時とメニューをその場で入れる"
+            },
+            {
+              "nodeId": "todo",
+              "asIs": [
+                "t_close_room",
+                "t_open_slot",
+                "t_check_shift"
+              ],
+              "pains": [
+                "p_forget_close"
+              ],
+              "humanPoint": "一覧は確認用。管理画面で閉じる・空ける操作は人が行う"
+            },
+            {
+              "nodeId": "page",
+              "asIs": [
+                "t_close_room",
+                "t_open_slot"
+              ],
+              "pains": [
+                "p_forget_close"
+              ],
+              "humanPoint": "一覧の作業をすべて終えたか、スタッフが目で確かめる"
+            }
+          ]
+        },
+        {
+          "name": "施術カルテの記録",
+          "reason": "カルテが紙で手書き、書く場所が人で違う、終わったあとに打ち込む時間がない、という痛みに当てる。施術のあとに短い項目を指で入れると、決まった並びのカルテ文書に整えて保存する。お客さま名と来店日が題名に入るので、30 冊から紙を探す手間も減る。",
+          "definition": {
+            "nodes": [
+              {
+                "id": "form",
+                "type": "trigger",
+                "label": "施術メモ",
+                "config": {
+                  "mode": "form",
+                  "fields": [
+                    {
+                      "key": "customerName",
+                      "label": "お客さま名",
+                      "type": "text",
+                      "required": true,
+                      "maxLength": 100
+                    },
+                    {
+                      "key": "visitDate",
+                      "label": "来店日",
+                      "type": "date",
+                      "required": true
+                    },
+                    {
+                      "key": "menu",
+                      "label": "メニュー",
+                      "type": "select",
+                      "options": [
+                        {
+                          "value": "set",
+                          "label": "よもぎとエステのセット"
+                        },
+                        {
+                          "value": "yomogi",
+                          "label": "よもぎのみ"
+                        },
+                        {
+                          "value": "esthe",
+                          "label": "エステのみ"
+                        }
+                      ]
+                    },
+                    {
+                      "key": "waterAmount",
+                      "label": "水の量",
+                      "type": "text",
+                      "maxLength": 100
+                    },
+                    {
+                      "key": "temperature",
+                      "label": "温度",
+                      "type": "text",
+                      "maxLength": 100
+                    },
+                    {
+                      "key": "condition",
+                      "label": "様子",
+                      "type": "textarea",
+                      "maxLength": 2000
+                    },
+                    {
+                      "key": "nextNote",
+                      "label": "申し送り",
+                      "type": "textarea",
+                      "maxLength": 1000
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "karte",
+                "type": "ai",
+                "label": "カルテ整形",
+                "config": {
+                  "op": "generate",
+                  "instruction": "あなたはサロンのカルテを整える係です。入力されたメモを、いつも同じ並びのカルテに日本語で整えてください。\n並び: 来店日／メニュー／水の量／温度／様子／次回への申し送り。\n決まり:\n- 入力に書かれたことだけを使う。推測で足さない。数値は入力のまま書く。\n- 空の項目は「記入なし」と書く。\n- 体調の診断や医療の助言は書かない。\n- 短く、箇条書きで書く。",
+                  "input": "お客さま名: {{form.customerName}}\n来店日: {{form.visitDate}}\nメニュー: {{form.menu}}\n水の量: {{form.waterAmount}}\n温度: {{form.temperature}}\n様子: {{form.condition}}\n申し送り: {{form.nextNote}}"
+                }
+              },
+              {
+                "id": "check",
+                "type": "approval",
+                "label": "確認",
+                "config": {
+                  "message": "{{form.customerName}} 様の {{form.visitDate}} のカルテを保存しますか",
+                  "preview": "{{karte.text}}"
+                }
+              },
+              {
+                "id": "doc",
+                "type": "output",
+                "label": "カルテ",
+                "config": {
+                  "kind": "document",
+                  "title": "カルテ: {{form.customerName}} {{form.visitDate}}",
+                  "body": "{{karte.text}}"
+                }
+              }
+            ],
+            "edges": [
+              {
+                "from": "form",
+                "to": "karte"
+              },
+              {
+                "from": "karte",
+                "to": "check"
+              },
+              {
+                "from": "check",
+                "to": "doc"
+              }
+            ]
+          },
+          "trace": [
+            {
+              "nodeId": "form",
+              "asIs": [
+                "t_write_karte"
+              ],
+              "pains": [
+                "p_handwrite",
+                "p_no_time"
+              ],
+              "humanPoint": "施術のあとに入れる項目がこの数で足りるか、多すぎないかを現場で確かめる"
+            },
+            {
+              "nodeId": "karte",
+              "asIs": [
+                "t_write_karte"
+              ],
+              "pains": [
+                "p_place"
+              ],
+              "humanPoint": "カルテの並び（項目）がこれでよいか、オーナーが決める"
+            },
+            {
+              "nodeId": "check",
+              "asIs": [
+                "t_write_karte"
+              ],
+              "pains": [],
+              "humanPoint": "水の量・温度・様子が入力どおりか、保存の前に読む"
+            },
+            {
+              "nodeId": "doc",
+              "asIs": [
+                "t_find_karte",
+                "t_read_karte"
+              ],
+              "pains": [
+                "p_search",
+                "p_place"
+              ],
+              "humanPoint": "題名のお客さま名と来店日で探せるか確かめる。過去の紙のカルテは入らない"
+            }
+          ]
+        }
+      ],
+      "gaps": [
+        {
+          "asIs": [
+            "p_forget_close",
+            "t_close_room"
+          ],
+          "kind": "needs_system",
+          "reason": "閉じ忘れで予約が重なるのを確実に防ぐには、セットの予約が入ったらもう片方の部屋も同時に押さえる予約の台帳と二重予約の防止が要る。フローは空き状況を読み書きできないので、やることの一覧で閉じ忘れを減らすところまでしかできない。"
+        },
+        {
+          "asIs": [
+            "p_manual_slot",
+            "t_open_slot"
+          ],
+          "kind": "needs_system",
+          "reason": "よもぎの温めの 15 分のために前の枠を手で空ける手間は、メニューごとの準備時間を空きの計算に入れる仕組みが無いと無くせない。空きの管理は正確さが要り、フローのノードでは表せない。"
+        },
+        {
+          "asIs": [
+            "p_manual_input",
+            "t_input"
+          ],
+          "kind": "keep_human",
+          "reason": "LINE や電話の分を予約サイトの管理画面に手で入れる作業は、外部サイトの管理画面を自動で操作することになり、規約に触れるおそれがある。カタログにも管理画面へ書き込む部品は無いので、今回は人が入れる。手入力を無くすには自前の予約の台帳が要る。"
+        },
+        {
+          "asIs": [
+            "t_check_shift"
+          ],
+          "kind": "needs_system",
+          "reason": "エステ担当の出勤を見て受ける作業は、シフトと担当の割り当てを予約と結びつける仕組みが要る。フローは出勤の情報を持てないので、一覧で「出勤を確かめる」と促すだけになる。"
+        },
+        {
+          "asIs": [
+            "p_calendar",
+            "t_reserve"
+          ],
+          "kind": "needs_system",
+          "reason": "お客さまが予約すると自分のカレンダーに予定が入る便利さは、お客さまが見る予約の画面とカレンダーへの追加の機能で、業務フローのノードでは作れない。LINE や電話の予約でも同じにするには専用の予約の画面が要る。"
+        },
+        {
+          "asIs": [
+            "p_image",
+            "t_replace_image"
+          ],
+          "kind": "needs_system",
+          "reason": "お知らせの画像をオーナーがスマホから差し替えるのは、店の人が指で操作する画面（画像の差し替え）の要件で、フローのノードは画像を受け取ることも掲載することもできない。専用の管理の画面が要る。"
+        },
+        {
+          "asIs": [
+            "t_choose"
+          ],
+          "kind": "needs_system",
+          "reason": "口コミ・写真・クーポンを見て来店を決める所は、お客さまが見る画面の見せ方の要件で、業務フローでは作れない。"
+        },
+        {
+          "asIs": [
+            "p_search",
+            "t_find_karte",
+            "t_read_karte"
+          ],
+          "kind": "needs_system",
+          "reason": "30 冊から紙を探す痛みは、これから保存するカルテの文書なら題名で探せるが、お客さまごとに過去のカルテを並べて来店前に iPad で読むには、顧客ごとのカルテの台帳と検索の画面が要る。過去の紙のカルテを取り込むかどうかも人が決める。"
+        },
+        {
+          "asIs": [
+            "p_no_time",
+            "p_handwrite"
+          ],
+          "kind": "needs_part",
+          "reason": "終わったあとに打ち込む時間はないので、短いフォームでも入力が負担になるおそれがある。声で話して記録する・手書きの紙を写真で読み取る部品はカタログに無い。",
+          "part": "音声入力または手書きの読み取り"
+        },
+        {
+          "asIs": [
+            "p_place",
+            "t_write_karte"
+          ],
+          "kind": "keep_human",
+          "reason": "書く場所が人で違うカルテの項目は、まだ店として決まっていない。フローの並びは仮の案で、どの項目を必ず書くかはオーナーとスタッフが決めてから固定する。"
+        },
+        {
+          "asIs": [
+            "t_treat"
+          ],
+          "kind": "keep_human",
+          "reason": "施術は人が行う仕事で、自動化しない。"
+        }
+      ]
+    }
+  ]
+}

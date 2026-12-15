@@ -60,6 +60,7 @@ const routes = {
   n8nPages: (await import('../../src/routes/n8n-pages')).n8nPageRoutes,
   canvas: (await import('../../src/routes/canvas')).canvasRoutes,
   flows: (await import('../../src/routes/flows')).flowRoutes,
+  flowDesign: (await import('../../src/routes/flow-design')).flowDesignRoutes,
 };
 const { hashPageToken } = await import('../../src/services/pages/page-token');
 const { FLOW_TEMPLATES, DEFAULT_CANVAS_LAYOUT } = await import('@org-ai/shared-types');
@@ -134,6 +135,10 @@ function orgData(X: 'A' | 'B') {
     pageToken: [{ id: `ptok-${X}`, orgId: org, label: `n8n${X}`, tokenHash: hashPageToken(pageTokenOf(X)), prefix: `flowpg_${X}${X}${X}`,
       lastUsedAt: null, revokedAt: null, createdBy: `u-${X.toLowerCase()}`, createdAt: now }],
     // ホームキャンバスと業務フロー（docs/design/canvas-home.md §11）。slug は B と同じ proposal（同じテンプレートを A で作っても B は変わらない）
+    // 業務の設計（docs/design/dynamic-workflow.md §4）
+    flowDesignSession: [{ id: `fds-${X}`, orgId: org, status: 'PROPOSED', profile: { orgRole: 'OWNER', device: 'pc', frequency: 'weekly' },
+      maskedText: `聞き取り${X}`, maskStats: {}, asIsGraph: null, proposal: null, adoptedFlowIds: [], llm: null, promptVersion: null,
+      catalogVersion: null, createdBy: null, createdAt: now, updatedAt: now }],
     canvas: [{ id: `canvas-${X}`, orgId: org, version: 3, updatedBy: null, createdAt: now, updatedAt: now,
       layout: { nodes: [{ id: 'map', label: `地図${X}`, icon: 'file-text', x: 0, y: 0, target: { kind: 'flow', flowId: `flow-${X}` } }], edges: [] } }],
     flow: [{ id: `flow-${X}`, orgId: org, slug: 'proposal', name: `フロー${X}`, icon: 'file-text', enabled: true, minRole: 'MEMBER',
@@ -192,6 +197,7 @@ async function build(): Promise<FastifyInstance> {
   await a.register(routes.n8nPages, { prefix: '/api/webhooks/n8n/pages' });
   await a.register(routes.canvas, { prefix: '/api/canvas' });
   await a.register(routes.flows, { prefix: '/api/flows' });
+  await a.register(routes.flowDesign, { prefix: '/api/flow-design' });
   await a.ready();
   return a;
 }
@@ -289,7 +295,12 @@ const IDOR_CASES: Req[] = [
   ['POST', '/api/flows/runs/frun-B/cancel'],
   // 出力ビルダー（チャンク 9。結果ページの取得・保存）
   ['GET', '/api/flows/flow-B/page'],
-  ['PUT', '/api/flows/flow-B/page', { definition: { blocks: [{ type: 'heading', text: 'x' }], actions: { result: { kind: 'flow_query' }, run: { kind: 'flow_submit' } } } }],
+  ['PUT', '/api/flows/flow-B/page', { definition: { blocks: [{ type: 'heading', text: 'x' }], actions: { result: { kind: 'flow_query' }, run: { kind: 'flow_submit' } } } }],  // 業務の設計（docs/design/dynamic-workflow.md §4）
+  ['GET', '/api/flow-design/sessions/fds-B'],
+  ['POST', '/api/flow-design/sessions/fds-B/asis'],
+  ['POST', '/api/flow-design/sessions/fds-B/asis/confirm', {}],
+  ['POST', '/api/flow-design/sessions/fds-B/proposal'],
+  ['POST', '/api/flow-design/sessions/fds-B/proposal/adopt', { flowIndex: 0 }],
 ];
 
 /** I-2: 一覧。応答のどこにも B の行（id・中身）が出てこない。 */
