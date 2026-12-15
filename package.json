@@ -41,7 +41,8 @@
     "ontology:check": "node scripts/ontology-drift.mjs ontology/org.json ontology/observed.json --out ontology/out",
     "ontology:ttl": "mkdir -p ontology/out && node scripts/ontology-export-ttl.mjs ontology/org.json > ontology/out/org.ttl",
     "check:deploy": "node scripts/check-deploy-config.mjs",
-    "eval:flow-design": "tsx --tsconfig eval/flow-design/tsconfig.json eval/flow-design/run.ts"
+    "eval:flow-design": "tsx --tsconfig eval/flow-design/tsconfig.json eval/flow-design/run.ts",
+    "export:n8n": "tsx --tsconfig eval/flow-design/tsconfig.json eval/flow-design/export-n8n.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
