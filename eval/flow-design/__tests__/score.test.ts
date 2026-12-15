@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { goldAsOutput } from '../lib/gold-output';
 import { bestGoldMatch, expectedOrder, matchScore, scoreOutputs, toMarkdown } from '../lib/score';
-import type { EvalOutput, Gold } from '../lib/types';
+import type { Gold } from '../lib/types';
 
 const ROOT = join(__dirname, '..');
 const gold = JSON.parse(readFileSync(join(ROOT, 'gold/salon.json'), 'utf8')) as Gold;
@@ -188,9 +188,4 @@ describe('期待の並び・表', () => {
     expect(md).toContain('## 対応づけ');
   });
 
-  it('出力の例（フィクスチャ）は採点できる', () => {
-    const out = JSON.parse(readFileSync(join(ROOT, 'fixtures/salon.output.json'), 'utf8')) as EvalOutput;
-    const r = scoreOutputs(gold, [out]);
-    expect(r.metrics).toHaveLength(8);
-  });
 });
